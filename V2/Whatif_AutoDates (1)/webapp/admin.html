@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dateify — Owner Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0f0d'/%3E%3Cpath d='M16 25s-8-4.7-8-10.2A4.8 4.8 0 0 1 16 11a4.8 4.8 0 0 1 8 3.8C24 20.3 16 25 16 25z' fill='%2354d17f'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --night:#0d0f0d;--panel:#141a14;--panel2:#182018;--line:#243024;
+    --forest:#54d17f;--forest-dim:#2f7d4d;--rose:#ff6f83;--amber:#e8b04b;
+    --ink:#eef2ec;--ink2:#c4ccc2;--dim:#828a80;--dimmer:#5a625a;
+    --mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--night);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 0 60px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+  header{padding:26px 0 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  .brand{font-family:var(--mono);font-weight:700;display:flex;gap:9px;align-items:center}
+  .brand .dot{width:9px;height:9px;border-radius:2px;background:var(--forest);box-shadow:0 0 10px var(--forest)}
+  .brand small{color:var(--dim);font-weight:400;margin-left:6px}
+  .controls{display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:13px}
+  input{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 11px;font-family:var(--mono);font-size:13px}
+  button{background:var(--forest);color:var(--night);border:none;border-radius:8px;padding:8px 14px;font-family:var(--mono);font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink2)}
+  section{padding:24px 0;border-bottom:1px solid var(--line)}
+  h2{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:720px){.tiles{grid-template-columns:1fr 1fr}}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .tile .k{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.05em;text-transform:uppercase}
+  .tile .v{font-size:26px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+  .tile .v.ok{color:var(--forest)} .tile .v.off{color:var(--rose)}
+  .bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-family:var(--mono);font-size:13px}
+  .bar-row .name{width:150px;color:var(--ink2);flex-shrink:0}
+  .bar-row .track{flex:1;background:var(--panel2);border-radius:6px;height:16px;overflow:hidden;border:1px solid var(--line)}
+  .bar-row .fill{height:100%;background:linear-gradient(90deg,var(--forest-dim),var(--forest))}
+  .bar-row .num{width:120px;text-align:right;color:var(--dim);flex-shrink:0}
+  .phase{font-size:10px;color:var(--dimmer);text-transform:uppercase;margin-left:6px}
+  .fb{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:9px}
+  .fb .meta{font-family:var(--mono);font-size:11px;color:var(--dim);display:flex;gap:12px;margin-bottom:5px}
+  .fb .stars{color:var(--amber)}
+  .empty{color:var(--dim);font-family:var(--mono);font-size:13px;padding:14px 0}
+  .status{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:8px}
+  .status.err{color:var(--rose)}
+  .gate{max-width:420px;margin:80px auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:34px}
+  .gate h1{font-size:22px;margin-bottom:8px}
+  .gate p{color:var(--dim);font-size:14px;margin-bottom:18px}
+  .gate input{width:100%;margin-bottom:12px;text-align:center}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate">
+  <div class="brand" style="justify-content:center;margin-bottom:14px"><span class="dot"></span>DATEIFY</div>
+  <h1>Owner Dashboard</h1>
+  <p>Enter your admin token (the <code>DATEIFY_ADMIN_TOKEN</code> you set on the server) to see your app's live activity.</p>
+  <input id="token" type="password" placeholder="admin token" autocomplete="off">
+  <button onclick="saveToken()">Open dashboard</button>
+  <div id="gateStatus" class="status"></div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="wrap">
+    <div class="brand"><span class="dot"></span>DATEIFY <small>owner dashboard</small></div>
+    <div class="controls">
+      <span id="refreshedAt" class="status"></span>
+      <button class="ghost" onclick="loadAll()">↻ Refresh</button>
+      <button class="ghost" onclick="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section>
+      <h2>System health</h2>
+      <div class="tiles" id="healthTiles"></div>
+    </section>
+
+    <section>
+      <h2>Funnel — where users are</h2>
+      <div id="funnel"></div>
+    </section>
+
+    <section>
+      <h2>Agents are learning — skills by match-rate</h2>
+      <div id="skills"></div>
+    </section>
+
+    <section style="border-bottom:none">
+      <h2>Recent feedback</h2>
+      <div id="feedback"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+  var API = (window.DATEIFY_API_BASE || '').replace(/\/+$/, '');
+  var TOKEN = '';
+  try { TOKEN = localStorage.getItem('dateify.adminToken') || ''; } catch(e){}
+
+  function h(t){ return { 'X-Dateify-Admin': t }; }
+  function esc(s){ var d=document.createElement('div'); d.textContent=(s==null?'':s); return d.innerHTML; }
+  function api(path){ return fetch(API+path, { headers: h(TOKEN) }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,body:j}; }); }); }
+
+  function saveToken(){
+    var t = document.getElementById('token').value.trim();
+    if(!t){ return; }
+    // validate against a guarded endpoint
+    var gs = document.getElementById('gateStatus'); gs.className='status'; gs.textContent='Checking…';
+    TOKEN = t;
+    api('/api/admin/skills').then(function(r){
+      if(r.ok){ try{ localStorage.setItem('dateify.adminToken', t); }catch(e){} showApp(); }
+      else if(r.status===503){ gs.className='status err'; gs.textContent='DATEIFY_ADMIN_TOKEN is not set on the server yet.'; }
+      else { gs.className='status err'; gs.textContent='Wrong token.'; }
+    }).catch(function(){ gs.className='status err'; gs.textContent='Could not reach the server.'; });
+  }
+  function signOut(){ try{ localStorage.removeItem('dateify.adminToken'); }catch(e){} location.reload(); }
+  function showApp(){ document.getElementById('gate').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); loadAll(); }
+
+  function loadHealth(){
+    fetch(API+'/api/health').then(function(r){return r.json();}).then(function(d){
+      var t=document.getElementById('healthTiles');
+      function tile(k,v,cls){ return '<div class="tile"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>'; }
+      t.innerHTML =
+        tile('AI (Claude)', d.claude?'ON':'OFF', d.claude?'ok':'off') +
+        tile('Email login', d.email?'ON':'OFF', d.email?'ok':'off') +
+        tile('Agents in pool', d.poolSize!=null?d.poolSize:'—') +
+        tile('Store', (d.store||'file').toUpperCase());
+    }).catch(function(){});
+  }
+  function loadFunnel(){
+    api('/api/admin/events').then(function(r){
+      var box=document.getElementById('funnel');
+      if(!r.ok){ box.innerHTML='<div class="empty">—</div>'; return; }
+      var counts={}; (r.body.items||[]).forEach(function(e){ counts[e.event]=(counts[e.event]||0)+1; });
+      var order=['screen_view','signup','ingest','match_run','date','paywall_view','subscribe_click'];
+      var keys=Object.keys(counts).sort(function(a,b){ var ia=order.indexOf(a),ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
+      var max=Math.max(1,Math.max.apply(null,keys.map(function(k){return counts[k];})));
+      box.innerHTML = keys.length ? keys.map(function(k){
+        return '<div class="bar-row"><div class="name">'+esc(k)+'</div><div class="track"><div class="fill" style="width:'+(counts[k]/max*100)+'%"></div></div><div class="num">'+counts[k]+'</div></div>';
+      }).join('') : '<div class="empty">No activity yet — funnel fills as people use the app.</div>';
+    });
+  }
+  function loadSkills(){
+    api('/api/admin/skills').then(function(r){
+      var box=document.getElementById('skills');
+      if(!r.ok){ box.innerHTML='<div class="empty">—</div>'; return; }
+      var sk=(r.body.skills||[]);
+      var anyData = sk.some(function(s){return s.uses>0;});
+      box.innerHTML = sk.map(function(s){
+        var rate = s.uses ? Math.round(s.matches/s.uses*100) : 0;
+        return '<div class="bar-row"><div class="name">'+esc(s.name)+'<span class="phase">'+esc(s.phase)+'</span></div>'+
+          '<div class="track"><div class="fill" style="width:'+(s.score*100)+'%"></div></div>'+
+          '<div class="num">'+s.matches+'/'+s.uses+' ('+rate+'%)</div></div>';
+      }).join('') + (anyData?'':'<div class="empty">No dates yet — this ranks itself as real dates happen.</div>');
+    });
+  }
+  function loadFeedback(){
+    api('/api/admin/feedback').then(function(r){
+      var box=document.getElementById('feedback');
+      if(!r.ok){ box.innerHTML='<div class="empty">—</div>'; return; }
+      var items=(r.body.items||[]);
+      box.innerHTML = items.length ? items.slice(0,20).map(function(f){
+        var stars = f.rating ? '<span class="stars">'+'★'.repeat(f.rating)+'</span>' : '';
+        var when = f.ts ? new Date(f.ts).toLocaleString() : '';
+        return '<div class="fb"><div class="meta">'+stars+'<span>'+esc(f.screen||'')+'</span><span>'+esc(when)+'</span></div>'+esc(f.message)+'</div>';
+      }).join('') : '<div class="empty">No feedback yet.</div>';
+    });
+  }
+  function loadAll(){
+    loadHealth(); loadFunnel(); loadSkills(); loadFeedback();
+    document.getElementById('refreshedAt').textContent = 'updated ' + new Date().toLocaleTimeString();
+  }
+
+  if(TOKEN) showApp();
+</script>
+</body>
+</html>

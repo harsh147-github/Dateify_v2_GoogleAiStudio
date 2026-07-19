@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Dateify — Agent Matching</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{
+    --green:#5fd97a;
+    --amber:#c79466;
+    --red:#e8485f;
+    --dim:#8a857c;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; overflow:hidden; background:#050505; }
+  body{ font-family:"JetBrains Mono", ui-monospace, monospace; color:#ece8df; }
+
+  #canvas3d{
+    position:fixed; inset:0; width:100%; height:100%;
+    touch-action:none;
+  }
+
+  .hud{
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    padding:16px 16px max(20px, env(safe-area-inset-bottom));
+    background:linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.75) 55%, transparent 100%);
+    pointer-events:none;
+  }
+  .hud-inner{ max-width:420px; margin:0 auto; pointer-events:auto; }
+
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:10;
+    padding:max(14px, env(safe-area-inset-top)) 16px 12px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:9px; letter-spacing:1.4px; color:var(--dim);
+    background:linear-gradient(to bottom, rgba(0,0,0,.85), transparent);
+  }
+  .pulse{ width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); animation:pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse{ 50%{ opacity:.35; transform:scale(.85); } }
+
+  .stage-label{
+    font-size:11px; letter-spacing:.6px; line-height:1.5;
+    color:#ddd; margin-bottom:10px; min-height:2.8em;
+  }
+  .stage-label .g{ color:var(--green); }
+
+  .progress{
+    height:4px; border-radius:4px; background:rgba(255,255,255,.08);
+    overflow:hidden; margin-bottom:10px;
+  }
+  .progress i{
+    display:block; height:100%; width:0%;
+    background:linear-gradient(90deg, var(--green), #8be8a8);
+    transition:width .35s ease;
+  }
+
+  .stats{
+    display:flex; gap:12px; flex-wrap:wrap;
+    font-size:9px; letter-spacing:.5px; color:var(--dim);
+    margin-bottom:12px;
+  }
+  .stats b{ color:#fff; font-weight:700; }
+
+  .swipe-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:9px; letter-spacing:1px; color:#aaa;
+    border:1px solid rgba(255,255,255,.12); border-radius:20px;
+    padding:6px 12px; margin-bottom:12px;
+  }
+  .swipe-pill .x{ color:var(--red); font-weight:700; }
+  .swipe-pill .h{ color:var(--green); font-weight:700; }
+
+  .loader-msg{
+    font-size:9px; color:var(--amber); letter-spacing:.4px;
+    opacity:0; transition:opacity .3s;
+  }
+  .loader-msg.show{ opacity:1; }
+
+  .vignette{
+    position:fixed; inset:0; pointer-events:none; z-index:5;
+    box-shadow:inset 0 0 120px rgba(0,0,0,.55);
+  }
+
+  /* Terminal match-engine mode: no 3D bedroom / ragdoll — a CLI console that
+     shows the elite pipeline scanning the global pool. */
+  #canvas3d, #loaderMsg{ display:none !important; }
+  body{ background:radial-gradient(120% 90% at 50% 0%, #0d0f0d 0%, #050505 60%); }
+  
+  .match-term-wrapper {
+    position:fixed; left:50%; top:43%; transform:translate(-50%,-50%);
+    width:min(360px, 84vw); z-index:6;
+    display:flex; flex-direction:column; gap:14px;
+    align-items:center;
+  }
+  .globe-wrap {
+    position:relative;
+    width:100%;
+    height:145px;
+    background:rgba(4, 6, 4, 0.72);
+    border:1px solid #142014;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    box-shadow:inset 0 0 24px rgba(95, 217, 122, 0.04);
+  }
+  .globe-wrap::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg, transparent 50%, rgba(95, 217, 122, 0.015) 50%);
+    background-size:100% 4px;
+    pointer-events:none;
+  }
+  .globe-decor {
+    position:absolute;
+    font-size:7px;
+    color:rgba(95, 217, 122, 0.28);
+    font-family:monospace;
+    font-weight:700;
+  }
+  .globe-decor.dt-l { top:10px; left:12px; }
+  .globe-decor.dt-r { top:10px; right:12px; }
+  .globe-decor.db-l { bottom:10px; left:12px; }
+  .globe-decor.db-r { bottom:10px; right:12px; }
+  
+  .sector-display {
+    position:absolute;
+    bottom:10px;
+    font-size:8px;
+    color:var(--green);
+    letter-spacing:0.8px;
+    font-family:"JetBrains Mono", monospace;
+    opacity:0.9;
+    background:rgba(4,6,4,0.85);
+    padding:2px 6px;
+    border-radius:4px;
+    border:1px solid rgba(95, 217, 122, 0.2);
+  }
+
+  .match-term{
+    width:100%;
+    background:rgba(8,10,8,.86); border:1px solid #1e241e; border-radius:14px;
+    box-shadow:0 24px 70px rgba(0,0,0,.6); overflow:hidden;
+    font-family:"JetBrains Mono", monospace;
+  }
+  .mt-head{ display:flex; align-items:center; gap:6px; padding:9px 12px; border-bottom:1px solid #171d17; color:#6f6f6a; font-size:9px; letter-spacing:1px; }
+  .mt-head i{ width:8px; height:8px; border-radius:50%; background:#2a2a2a; }
+  .mt-head i:nth-child(1){ background:#e8485f; } .mt-head i:nth-child(2){ background:#c79466; } .mt-head i:nth-child(3){ background:var(--green); }
+  .mt-body{ padding:12px 14px; min-height:135px; font-size:11px; line-height:1.7; color:#cfe8d4; }
+  .mt-body .scan{ color:#8a857c; }
+  .mt-body .hit{ color:var(--green); }
+  .mt-cursor{ display:inline-block; width:7px; height:13px; background:var(--green); vertical-align:-2px; margin-left:3px; animation:mtb 1s steps(2) infinite; }
+  @keyframes mtb{ 50%{ opacity:0; } }
+</style>
+<script src="mobile-env.js"></script>
+<script src="flow.js"></script>
+</head>
+<body>
+  <canvas id="canvas3d"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- terminal match-engine console (replaces the 3D bedroom + ragdoll) -->
+  <div class="match-term-wrapper" aria-hidden="true">
+    <div class="globe-wrap">
+      <div class="globe-decor dt-l">SYS_SCAN_V1.1</div>
+      <div class="globe-decor dt-r">ANT_GEO_POOL</div>
+      <div class="globe-decor db-l">CH_2.4G</div>
+      <div class="globe-decor db-r">PYS_FIT_99</div>
+      <canvas id="globeCanvas" width="300" height="145"></canvas>
+      <div class="sector-display" id="sectorDisplay">SECTOR: INITIALIZING SCAN...</div>
+    </div>
+
+    <div class="match-term">
+      <div class="mt-head"><i></i><i></i><i></i><span>dateify://match-engine</span></div>
+      <div class="mt-body" id="mtBody"><span class="scan">$ booting elite match engine…</span><span class="mt-cursor"></span></div>
+    </div>
+  </div>
+  <script>
+    // Lightweight, dependency-free scan readout. Mirrors the real pipeline stats
+    // (driven by match.bundle.js) into terminal lines — no ragdoll needed.
+    (function () {
+      var body = document.getElementById('mtBody');
+      var seen = -1;
+      function line(txt, cls) {
+        var s = document.createElement('div'); s.className = cls || 'scan'; s.textContent = txt;
+        var cur = body.querySelector('.mt-cursor');
+        body.insertBefore(s, cur);
+        var lines = body.querySelectorAll('div'); if (lines.length > 5) lines[0].remove();
+      }
+      setInterval(function () {
+        var scanned = +(document.getElementById('statScanned') || {}).textContent || 0;
+        var shortlist = +(document.getElementById('statMatched') || {}).textContent || 0;
+        var pool = +(document.getElementById('statPool') || {}).textContent || 0;
+        if (scanned !== seen) {
+          seen = scanned;
+          line('scanning pool [' + pool + '] · evaluated ' + scanned + ' agents');
+          if (shortlist > 0) line('✓ ' + shortlist + ' passed physical + personality filters', 'hit');
+        }
+      }, 500);
+
+      // --- WORLD SCANNING RADAR GLOBE ANIMATION ---
+      var canvas = document.getElementById('globeCanvas');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var width = canvas.width;
+        var height = canvas.height;
+        var cx = width / 2;
+        var cy = height / 2;
+        var radius = 52;
+
+        var angleY = 0;
+        var angleX = 0.28; // angle of tilt
+
+        var points = [];
+        var latCount = 6;
+        var lonCount = 10;
+
+        for (var i = 1; i < latCount; i++) {
+          var lat = (i / latCount) * Math.PI - Math.PI / 2;
+          for (var j = 0; j < lonCount; j++) {
+            var lon = (j / lonCount) * 2 * Math.PI;
+            points.push({ lat: lat, lon: lon });
+          }
+        }
+
+        // Pulse points (found matching candidate markers)
+        var targets = [];
+        for (var k = 0; k < 6; k++) {
+          targets.push({
+            lat: (Math.random() * 0.8 - 0.4) * Math.PI,
+            lon: Math.random() * 2 * Math.PI,
+            pulse: Math.random() * Math.PI,
+            color: k % 2 ? '#5fd97a' : '#c79466'
+          });
+        }
+
+        function project(lat, lon) {
+          var x3d = Math.cos(lat) * Math.sin(lon);
+          var y3d = Math.sin(lat);
+          var z3d = Math.cos(lat) * Math.cos(lon);
+
+          // Rotate around Y axis (spin)
+          var xRotY = x3d * Math.cos(angleY) - z3d * Math.sin(angleY);
+          var zRotY = x3d * Math.sin(angleY) + z3d * Math.cos(angleY);
+
+          // Rotate around X axis (tilt)
+          var yRotX = y3d * Math.cos(angleX) - zRotY * Math.sin(angleX);
+          var zRotX = yRotX * Math.sin(angleX) + zRotY * Math.cos(angleX); // depth approximation
+
+          return {
+            x: cx + xRotY * radius,
+            y: cy + yRotX * radius,
+            z: zRotY // depth representation
+          };
+        }
+
+        function drawGlobe() {
+          ctx.clearRect(0, 0, width, height);
+
+          // Draw scan sweep indicator
+          var sweepAngle = (Date.now() / 900) % (2 * Math.PI);
+          ctx.strokeStyle = 'rgba(95, 217, 122, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius + 10, 0, 2 * Math.PI);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(95, 217, 122, 0.05)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius + 16, 0, 2 * Math.PI);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(95, 217, 122, 0.18)';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(sweepAngle) * (radius + 10), cy + Math.sin(sweepAngle) * (radius + 10));
+          ctx.stroke();
+
+          // Latitude lines
+          ctx.strokeStyle = 'rgba(95, 217, 122, 0.11)';
+          ctx.lineWidth = 0.8;
+          for (var i = 1; i < latCount; i++) {
+            var lat = (i / latCount) * Math.PI - Math.PI / 2;
+            ctx.beginPath();
+            var first = true;
+            for (var j = 0; j <= lonCount; j++) {
+              var lon = (j / lonCount) * 2 * Math.PI;
+              var pt = project(lat, lon);
+              if (pt.z > 0) {
+                if (first) {
+                  ctx.moveTo(pt.x, pt.y);
+                  first = false;
+                } else {
+                  ctx.lineTo(pt.x, pt.y);
+                }
+              } else {
+                first = true;
+              }
+            }
+            ctx.stroke();
+          }
+
+          // Longitude lines
+          for (var j = 0; j < lonCount; j++) {
+            var lon = (j / lonCount) * 2 * Math.PI;
+            ctx.beginPath();
+            var first = true;
+            var steps = 10;
+            for (var i = 0; i <= steps; i++) {
+              var lat = (i / steps) * Math.PI - Math.PI / 2;
+              var pt = project(lat, lon);
+              if (pt.z > 0) {
+                if (first) {
+                  ctx.moveTo(pt.x, pt.y);
+                  first = false;
+                } else {
+                  ctx.lineTo(pt.x, pt.y);
+                }
+              } else {
+                first = true;
+              }
+            }
+            ctx.stroke();
+          }
+
+          // Grid Points
+          points.forEach(function (pt) {
+            var proj = project(pt.lat, pt.lon);
+            if (proj.z > 0) {
+              ctx.fillStyle = 'rgba(95, 217, 122, 0.45)';
+              ctx.beginPath();
+              ctx.arc(proj.x, proj.y, 1, 0, 2 * Math.PI);
+              ctx.fill();
+            }
+          });
+
+          // Blinking targets
+          targets.forEach(function (tgt) {
+            var proj = project(tgt.lat, tgt.lon);
+            if (proj.z > 0) {
+              tgt.pulse += 0.055;
+              var rad = 2 + Math.sin(tgt.pulse) * 2.5;
+              var alpha = 0.35 + Math.sin(tgt.pulse) * 0.35;
+
+              ctx.strokeStyle = tgt.color;
+              ctx.globalAlpha = alpha;
+              ctx.beginPath();
+              ctx.arc(proj.x, proj.y, rad + 2, 0, 2 * Math.PI);
+              ctx.stroke();
+
+              ctx.fillStyle = tgt.color;
+              ctx.globalAlpha = 1;
+              ctx.beginPath();
+              ctx.arc(proj.x, proj.y, 1.8, 0, 2 * Math.PI);
+              ctx.fill();
+
+              // horizontal target line lines
+              ctx.strokeStyle = 'rgba(95, 217, 122, 0.06)';
+              ctx.beginPath();
+              ctx.moveTo(proj.x, proj.y);
+              ctx.lineTo(proj.x > cx ? width : 0, proj.y);
+              ctx.stroke();
+            }
+          });
+          ctx.globalAlpha = 1;
+
+          angleY += 0.007; // continuous rotation
+          requestAnimationFrame(drawGlobe);
+        }
+        requestAnimationFrame(drawGlobe);
+      }
+
+      // --- SECTOR SCAN COORDINATES UPDATER ---
+      var sectors = [
+        'SECTOR: ASIA-PACIFIC // 12.9716° N, 77.5946° E',
+        'SECTOR: AMERICAS_EAST // 40.7128° N, 74.0060° W',
+        'SECTOR: EUROPE_WEST // 48.8566° N, 2.3522° E',
+        'SECTOR: UK_LONDON // 51.5074° N, 0.1278° W',
+        'SECTOR: OCEANIA_AUS // 33.8688° S, 151.2093° E',
+        'SECTOR: AMERICAS_WEST // 34.0522° N, 118.2437° W',
+        'SECTOR: IND_MUMBAI // 19.0760° N, 72.8777° E',
+        'SECTOR: NORDICS_SE // 59.3293° N, 18.0686° E'
+      ];
+      var sectorEl = document.getElementById('sectorDisplay');
+      if (sectorEl) {
+        var idx = 0;
+        setInterval(function () {
+          sectorEl.textContent = sectors[idx % sectors.length];
+          idx++;
+        }, 1200);
+      }
+    })();
+  </script>
+
+  <header class="topbar">
+    <span>AGENT_MATCH // SCREEN_5.5</span>
+    <span style="display:flex;align-items:center;gap:8px"><span class="pulse"></span>LIVE_SWIPE</span>
+  </header>
+
+  <div class="hud">
+    <div class="hud-inner">
+      <div class="swipe-pill">
+        <span>SWIPES</span>
+        <span class="x" id="passCount">0 pass</span>
+        <span class="h" id="likeCount">0 like</span>
+      </div>
+      <p class="stage-label" id="stageLabel"><span class="g">$</span> elite match engine · applying your filters…</p>
+      <div class="progress"><i id="progressBar"></i></div>
+      <div class="stats">
+        <span>SCANNED <b id="statScanned">0</b></span>
+        <span>SHORTLIST <b id="statMatched">0</b></span>
+        <span>POOL <b id="statPool">0</b></span>
+      </div>
+      <p class="loader-msg" id="loaderMsg">Loading 3D room…</p>
+    </div>
+  </div>
+
+  <script src="match.bundle.js"></script>
+</body>
+</html>

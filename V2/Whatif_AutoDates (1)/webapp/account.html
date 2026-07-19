@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dateify — Account & Settings</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{ --bg:#060606; --card:#ffffff; --ink:#1a1a1a; --dim:#6f6f6a; --accent:#1a1a1a; --green:#128238; --line:#1a1a1a; --danger:#e8485f; }
+  *{ box-sizing:border-box; margin:0; }
+  body{
+    background:var(--bg);
+    background: radial-gradient(circle at 50% 50%, #0c0d0c 0%, #030303 100%);
+    color:var(--ink);
+    font-family:"JetBrains Mono",ui-monospace,monospace;
+    min-height:100vh;
+    padding:0;
+  }
+  .topbar {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px !important;
+    background: #090909 !important; /* Premium dark background framing */
+    border-bottom: 2px solid #1a1a1a;
+    flex-shrink: 0;
+    margin-bottom: 20px;
+  }
+  .topbar .back {
+    color: #faf9f6 !important;
+    background: #161616 !important;
+    border: 1.5px solid #2a2a2a !important;
+    border-radius: 6px;
+    font-size: 9px !important;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 5.5px 9.5px !important;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex !important;
+    align-items: center !important;
+    transition: all 0.12s ease;
+  }
+  .topbar .back:hover {
+    background: #242424 !important;
+    border-color: #444444 !important;
+    color: #ffffff !important;
+  }
+  #title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #faf9f6 !important;
+  }
+  .wrap{ max-width:480px; margin:0 auto; padding: 16px; }
+  h1{ font-family:"Space Grotesk",sans-serif; font-size:24px; font-weight:800; color:#faf9f6; margin-bottom:18px; letter-spacing:-0.5px; }
+  .sec{
+    background:var(--card) !important;
+    border:2.5px solid var(--line) !important;
+    border-radius:12px !important;
+    padding:16px 16px 18px !important;
+    margin-bottom:16px !important;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.1) !important;
+    color: #1a1a1a !important;
+  }
+  .sec h2{ font-family:"Space Grotesk",sans-serif; font-size:15px; font-weight:800; margin-bottom:6px; color:#1a1a1a; }
+  .sec p{ font-size:11px; color:var(--dim); line-height:1.5; margin-bottom:12px; }
+  .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .pill{ font-family:"JetBrains Mono",monospace; font-size:9px; font-weight:700; padding:3px 8px; border-radius:4px; border:1.5px solid #1a1a1a; }
+  .pill.free{ background:#f0eee9; color:var(--dim); }
+  .pill.premium{ background:#e2f5e7; color:var(--green); border-color:var(--green); }
+
+  /* Premium Buttons */
+  button, .btn-ghost, .btn-primary, .btn-danger {
+    font-family: inherit;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.5px;
+    border-radius: 8px !important;
+    border: 2px solid #1a1a1a !important;
+    padding: 10px 16px !important;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px #1a1a1a !important;
+    transition: all 0.12s ease !important;
+  }
+  .btn-primary {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    width: 100%;
+  }
+  .btn-primary:hover {
+    background: #2b2b2b !important;
+  }
+  .btn-primary:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0px 0px 0px #1a1a1a !important;
+  }
+  .btn-ghost {
+    background: #ffffff !important;
+    color: #1a1a1a !important;
+  }
+  .btn-ghost:hover {
+    background: #f4f3ee !important;
+  }
+  .btn-ghost:active {
+    transform: translate(1px, 1px) !important;
+    box-shadow: 0px 0px 0px #1a1a1a !important;
+  }
+  .btn-danger {
+    background: #ffffff !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+    box-shadow: 2px 2px 0px var(--danger) !important;
+  }
+  .btn-danger:hover {
+    background: rgba(232, 72, 95, 0.05) !important;
+  }
+  .btn-danger:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0px 0px 0px var(--danger) !important;
+  }
+
+  input[type=file]{ font-size:11px; color:#9a9a96; margin-bottom:12px; }
+  .msg{ font-size:11px; margin-top:10px; min-height:16px; font-weight:700; }
+  .msg.ok{ color:var(--green); } .msg.err{ color:var(--danger); }
+  .foot{ text-align:center; font-size:11px; color:#6f6f6a; margin-top:24px; line-height:1.8; }
+  .foot a{ color:#6f6f6a; text-decoration:underline; }
+  .gate{ background:var(--card); border:2.5px solid var(--line); border-radius:12px; padding:22px; text-align:center; color:var(--dim); font-size:13px; }
+  .gate a{ color:#128238; font-weight:800; text-decoration:underline; }
+</style>
+  <script src="mobile-env.js"></script>
+  <script src="flow.js"></script>
+  <script src="billing.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="live.html" class="back">‹ CAFE</a>
+    <span id="title">SETTINGS // DATEIFY</span>
+    <a href="index.html" class="back" style="font-size:8px !important;padding:4px 7.5px !important">DATEIFY //</a>
+  </header>
+
+  <div class="wrap">
+    <h1>Settings</h1>
+
+    <div id="loggedOut" class="gate" hidden>
+      You're not signed in. <a href="connect.html">Log in</a> to manage your subscription, verify your age, or delete your account.
+    </div>
+
+    <div id="content" hidden>
+      <!-- Subscription -->
+      <div class="sec">
+        <div class="row"><h2>Subscription</h2><span id="planPill" class="pill free">…</span></div>
+        <p id="planLine">Loading your plan…</p>
+        <button id="upgradeBtn" class="btn-primary" type="button" hidden>Upgrade to Premium — ₹299/mo</button>
+        <button id="cancelBtn" class="btn-ghost" type="button" hidden style="width:100%">Cancel subscription</button>
+        <div id="subMsg" class="msg"></div>
+      </div>
+
+      <!-- Age verification -->
+      <div class="sec">
+        <h2>Age verification (18+)</h2>
+        <p id="ageLine">Verify you're 18+ with a quick selfie. Required where enforced.</p>
+        <input id="selfie" type="file" accept="image/*" capture="user">
+        <button id="verifyBtn" class="btn-ghost" type="button" style="width:100%">Verify with selfie</button>
+        <div id="ageMsg" class="msg"></div>
+      </div>
+
+      <!-- Delete account (Play Store requirement) -->
+      <div class="sec">
+        <h2>Delete account</h2>
+        <p>Permanently delete your account, photos, agent memory, and matches. This cancels any active subscription and cannot be undone.</p>
+        <button id="deleteBtn" class="btn-danger" type="button">Delete my account &amp; data</button>
+        <div id="delMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <p class="foot"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="guidelines.html">Community</a></p>
+  </div>
+
+  <script>
+    (function () {
+      function loggedIn(){ try { return !!(JSON.parse(localStorage.getItem('dateify.session')||'null')||{}).token; } catch(e){ return false; } }
+      var $ = function(id){ return document.getElementById(id); };
+
+      if (!loggedIn()) { $('loggedOut').hidden = false; return; }
+      $('content').hidden = false;
+
+      // --- load plan + age status ---
+      async function refresh() {
+        try {
+          var r = await fetch('/api/billing/status'); var d = await r.json();
+          var premium = !!d.premium;
+          var showPaywall = !!d.showPaywall; // testing/feedback phase: hide all Razorpay CTAs
+          $('planPill').textContent = premium ? 'PREMIUM' : 'FREE';
+          $('planPill').className = 'pill ' + (premium ? 'premium' : 'free');
+          $('planLine').textContent = premium
+            ? 'Unlimited agent dates + auto-match + see-who-liked-you. Renews monthly.'
+            : (typeof d.datesRemainingToday === 'number'
+                ? d.datesRemainingToday + ' free date(s) left today.' + (showPaywall ? ' Upgrade for unlimited.' : '')
+                : 'Free plan — 1 agent date/day.');
+          $('upgradeBtn').hidden = premium || !showPaywall;
+          $('cancelBtn').hidden = !premium;
+        } catch (e) { $('planLine').textContent = 'Could not load plan.'; }
+        try {
+          var ar = await fetch('/api/age/status'); var ad = await ar.json();
+          if (ad.status === 'verified') { $('ageLine').textContent = '✓ You are age-verified.'; $('selfie').style.display='none'; $('verifyBtn').style.display='none'; }
+          else if (ad.required) { $('ageLine').textContent = 'Age verification is required before dating. Upload a selfie.'; }
+        } catch (e) {}
+      }
+      refresh();
+
+      // --- upgrade (reuse the paywall's Razorpay flow) ---
+      $('upgradeBtn').addEventListener('click', function(){
+        if (window.DateifyPaywall) window.DateifyPaywall.show({ price: 299, currency: 'INR', interval: 'month' });
+      });
+
+      // --- cancel ---
+      $('cancelBtn').addEventListener('click', async function(){
+        $('subMsg').className = 'msg'; $('subMsg').textContent = 'Cancelling…';
+        try {
+          var r = await fetch('/api/billing/cancel', { method:'POST' });
+          if (r.ok) { $('subMsg').className='msg ok'; $('subMsg').textContent='Subscription will end at the period close.'; }
+          else { var e = await r.json().catch(()=>({})); $('subMsg').className='msg err'; $('subMsg').textContent = e.error==='NO_SUBSCRIPTION' ? 'No active subscription.' : 'Could not cancel.'; }
+        } catch(e){ $('subMsg').className='msg err'; $('subMsg').textContent='Could not cancel.'; }
+      });
+
+      // --- age verify selfie ---
+      $('verifyBtn').addEventListener('click', async function(){
+        var f = $('selfie').files[0];
+        if (!f) { $('ageMsg').className='msg err'; $('ageMsg').textContent='Pick a selfie first.'; return; }
+        $('ageMsg').className='msg'; $('ageMsg').textContent='Checking…';
+        var fd = new FormData(); fd.append('selfie', f);
+        try {
+          var r = await fetch('/api/age/selfie', { method:'POST', body: fd });
+          var d = await r.json().catch(()=>({}));
+          if (r.ok && d.verified) { $('ageMsg').className='msg ok'; $('ageMsg').textContent='✓ Verified as 18+.'; refresh(); }
+          else if (d.error==='REJECTED_CONTENT') { $('ageMsg').className='msg err'; $('ageMsg').textContent='That image was rejected. Use a clear face selfie.'; }
+          else { $('ageMsg').className='msg err'; $('ageMsg').textContent='Could not verify you as 18+. Try a clearer photo.'; }
+        } catch(e){ $('ageMsg').className='msg err'; $('ageMsg').textContent='Verification failed. Try again.'; }
+      });
+
+      // --- delete account (double confirm) ---
+      $('deleteBtn').addEventListener('click', async function(){
+        if (!confirm('Delete your account and ALL your data permanently? This cannot be undone.')) return;
+        if (!confirm('Are you absolutely sure? This also cancels any subscription.')) return;
+        $('delMsg').className='msg'; $('delMsg').textContent='Deleting…';
+        try {
+          var r = await fetch('/api/account/delete', { method:'POST' });
+          if (r.ok) {
+            try { localStorage.removeItem('dateify.session'); localStorage.removeItem('dateify.matches'); } catch(e){}
+            $('delMsg').className='msg ok'; $('delMsg').textContent='Your account and data were deleted. Goodbye 👋';
+            setTimeout(function(){ location.href='index.html'; }, 1600);
+          } else { $('delMsg').className='msg err'; $('delMsg').textContent='Could not delete. Please try again.'; }
+        } catch(e){ $('delMsg').className='msg err'; $('delMsg').textContent='Could not delete. Please try again.'; }
+      });
+    })();
+  </script>
+</body>
+</html>

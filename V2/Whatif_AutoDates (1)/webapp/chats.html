@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Dateify — Your Matches</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{ --green:#128238; --amber:#c79466; --red:#e8485f; --dim:#6f6f6a; --line:#1a1a1a; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    font-family:"JetBrains Mono", ui-monospace, monospace; color:#1a1a1a;
+    background: #060606;
+    background: radial-gradient(circle at 50% 50%, #0c0d0c 0%, #030303 100%);
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  .topbar{
+    position: relative !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px !important;
+    background: #090909 !important; /* Premium dark background framing */
+    border-bottom: 2px solid #1a1a1a;
+    flex-shrink: 0;
+  }
+  .topbar .back{
+    color: #faf9f6 !important;
+    background: #161616 !important;
+    border: 1.5px solid #2a2a2a !important;
+    border-radius: 6px;
+    font-size: 9px !important;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 5.5px 9.5px !important;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: all 0.12s ease;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+  .topbar .back:hover {
+    background: #242424 !important;
+    border-color: #444444 !important;
+    color: #ffffff !important;
+  }
+  .topbar .back:active {
+    transform: scale(0.96);
+  }
+  #title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #faf9f6 !important;
+  }
+  .pulse{ width:6px; height:6px; border-radius:50%; background:#6fe39a !important; box-shadow:0 0 8px #6fe39a !important; animation:pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse{ 50%{ opacity:.35; transform:scale(.85); } }
+
+  .wrap{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px 16px max(20px, env(safe-area-inset-bottom)); background: #060606 !important; }
+  .view{ max-width:460px; margin:0 auto; }
+  [hidden]{ display:none !important; }
+
+  .today{
+    background: #faf9f6 !important;
+    border: 2.5px solid #1a1a1a !important;
+    border-radius: 12px !important;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.2) !important;
+    color: #1a1a1a !important;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .today h1{ font-family: "Space Grotesk", sans-serif; font-size:13px !important; font-weight:800 !important; letter-spacing:0.5px !important; color:#1a1a1a !important; margin-bottom:6px; }
+  .today p{ font-size:10.5px !important; line-height:1.5; color:#6f6f6a !important; }
+  .today .n{ color:#128238 !important; font-weight:800 !important; }
+
+  .sec-title{ font-family: "Space Grotesk", sans-serif; font-size:10px !important; font-weight:800 !important; letter-spacing:0.8px !important; color:#9a9a96 !important; margin:14px 2px 10px; text-transform:uppercase; }
+
+  .card{
+    background: #ffffff !important;
+    border: 2px solid #1a1a1a !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    margin-bottom: 10px !important;
+    box-shadow: 2px 2px 0px rgba(0,0,0,0.1) !important;
+    color: #1a1a1a !important;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: all 0.12s ease !important;
+  }
+  .card:hover {
+    background: #f4f3ee !important;
+    border-color: #1a1a1a !important;
+    transform: translateY(-1px);
+    box-shadow: 3px 3px 0px rgba(0,0,0,0.15) !important;
+  }
+  .card:active {
+    transform: translateY(1px);
+    box-shadow: 1px 1px 0px rgba(0,0,0,0.1) !important;
+  }
+  .ava{
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50% !important;
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border: 2px solid #1a1a1a !important;
+    font-family: "Space Grotesk", sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 18px !important;
+    display: grid;
+    place-items: center;
+    box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+    flex: none;
+  }
+  .card .meta{ flex:1; min-width:0; }
+  .card .meta .nm{ font-family: "Space Grotesk", sans-serif; font-size:13px !important; font-weight:800 !important; color:#1a1a1a !important; display:flex; align-items:center; gap:8px; }
+  .card .meta .sub{ font-size:10px !important; color:#6f6f6a !important; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .badge{ font-family: "JetBrains Mono", monospace; font-size:8px !important; font-weight:700 !important; letter-spacing:0.5px !important; padding:3px 6px !important; border-radius:4px !important; background:rgba(18, 130, 56, 0.08) !important; color:#128238 !important; border:1px solid rgba(18, 130, 56, 0.2) !important; }
+  .mrow{
+    background: #ffffff !important;
+    border: 2.5px solid #1a1a1a !important;
+    border-radius: 12px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.1) !important;
+    color: #1a1a1a !important;
+  }
+  .mrow .top{ display:flex; align-items:center; gap:12px; }
+  .mrow .acts{ display:flex; gap:10px; margin-top:12px; }
+  .mrow .acts button{
+    flex: 1;
+    border-radius: 8px !important;
+    border: 2px solid #1a1a1a !important;
+    background: #ffffff !important;
+    color: #1a1a1a !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.5px !important;
+    padding: 9px !important;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px #1a1a1a !important;
+    transition: transform 0.08s, box-shadow 0.08s, background-color 0.1s !important;
+  }
+  .mrow .acts button:hover {
+    background: #f4f3ee !important;
+  }
+  .mrow .acts button:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0px 0px 0px #1a1a1a !important;
+  }
+  .mrow .acts .yes{
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+    border-color: #1a1a1a !important;
+    box-shadow: 2px 2px 0px #6f6f6a !important;
+  }
+  .mrow .acts .yes:hover {
+    background: #2b2b2b !important;
+  }
+  .mrow .acts .yes:active {
+    transform: translate(2px, 2px) !important;
+    box-shadow: 0px 0px 0px #1a1a1a !important;
+  }
+  .mrow .acts .no{ color: #1a1a1a !important; }
+  .mrow.decided .acts{ opacity:.4; pointer-events:none; }
+  .mrow .verdict{ font-family: "JetBrains Mono", monospace; font-size:10px !important; font-weight:700 !important; margin-top:10px; padding:6px 10px; border-radius:6px; }
+  .mrow .verdict.y{ color:#128238 !important; background:#e2f5e7 !important; border:1.5px solid #128238 !important; }
+  .mrow .verdict.n{ color:#6f6f6a !important; background:#f0eee9 !important; border:1.5px solid #6f6f6a !important; }
+  .fit{ font-family: "JetBrains Mono", monospace; font-size:10px !important; font-weight:800 !important; color:#e8485f !important; flex:none; }
+  .unread{ min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--red); color:#fff; font-size:9px; display:grid; place-items:center; flex:none; font-family:"JetBrains Mono", monospace; font-weight:700; border:1.5px solid #1a1a1a; }
+
+  .empty{
+    text-align: center;
+    color: #6f6f6a !important;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px !important;
+    line-height: 1.8;
+    padding: 40px 16px;
+    background: #111111;
+    border: 2px dashed #222;
+    border-radius: 12px;
+    margin-top: 14px;
+  }
+  .empty .g{ color:#6fe39a !important; font-weight:800; }
+
+  /* ---- thread view ---- */
+  #threadView{
+    background: #faf9f6 !important;
+    border: 2.5px solid #1a1a1a !important;
+    border-radius: 12px !important;
+    padding: 14px !important;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.2) !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #threadView .thead{
+    background: #f4f3ee;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #threadView .thead .nm{ font-family: "Space Grotesk", sans-serif; font-size:14px !important; font-weight:800 !important; color:#1a1a1a !important; }
+  #threadView .thead .sub{ font-size:9px !important; color:#6f6f6a !important; letter-spacing:0.3px; }
+  .msgs{ display:flex; flex-direction:column; gap:10px; margin-bottom:14px; max-height:380px; overflow-y:auto; padding-right:4px; }
+  .msg{ max-width:82% !important; padding:8px 12px !important; font-size:11px !important; line-height:1.45 !important; font-family:"JetBrains Mono", monospace !important; word-break:break-word; }
+  .msg.them{ align-self:flex-start; background:#ffffff !important; color:#1a1a1a !important; border:1.5px solid #1a1a1a !important; border-radius:12px 12px 12px 0 !important; box-shadow:2px 2px 0px rgba(0,0,0,0.04) !important; }
+  .msg.me{ align-self:flex-end; background:#1a1a1a !important; color:#faf9f6 !important; border:1.5px solid #1a1a1a !important; border-radius:12px 12px 0 12px !important; box-shadow:2px 2px 0px rgba(0,0,0,0.1) !important; }
+  .msg .t{ display:block; font-size:8px; color:#6f6f6a !important; margin-top:3px; text-align:right; }
+  .composer{ display:flex; gap:8px; padding-top:10px; border-top:1.5px solid #1a1a1a; background:#faf9f6; }
+  .composer input{
+    flex:1; background:#ffffff !important; border:2px solid #1a1a1a !important; border-radius:8px !important;
+    padding:10px 14px !important; color:#1a1a1a !important; font-family:"JetBrains Mono", monospace !important; font-size:11px !important; outline:none;
+  }
+  .composer input:focus{ border-color:#128238 !important; }
+  .composer button{
+    flex:none; width:40px !important; height:40px !important; border-radius:8px !important; border:2px solid #1a1a1a !important; cursor:pointer;
+    background:#1a1a1a !important; color:#ffffff !important; font-size:15px !important; font-weight:700; display:flex; align-items:center; justify-content:center;
+    box-shadow:2px 2px 0px #6f6f6a !important; transition:all 0.1s ease;
+  }
+  .composer button:disabled{ opacity:.4; pointer-events:none; }
+  .hint{ font-size:9px !important; color:#6f6f6a !important; text-align:center; margin-bottom:12px !important; line-height:1.5; background:#f4f3ee; padding:6px 10px; border-radius:6px; border:1px solid #e5e4df; }
+</style>
+<script src="mobile-env.js"></script>
+<script src="flow.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button class="back" id="backBtn">‹ CAFE</button>
+    <span id="title">YOUR_MATCHES // DATEIFY</span>
+    <span style="display:flex;align-items:center;gap:8px;color:#6fe39a"><span class="pulse"></span>LIVE</span>
+  </header>
+
+  <div class="wrap">
+    <!-- LIST VIEW: today's matches + existing conversations -->
+    <section class="view" id="listView">
+      <div class="today" id="todayBox">
+        <h1>TODAY'S MATCHES</h1>
+        <p id="todayLine">your agent is out on dates…</p>
+      </div>
+
+      <p class="sec-title" id="matchesTitle" hidden>DELIVERED FOR YOU</p>
+      <div id="matchesList"></div>
+
+      <p class="sec-title" id="chatsTitle" hidden>CONVERSATIONS</p>
+      <div id="chatsList"></div>
+
+      <div class="empty" id="emptyState" hidden>
+        <span class="g">$</span> no matches yet today.<br>
+        your agent runs dates in the background —<br>
+        the best ones show up here.
+      </div>
+    </section>
+
+    <!-- THREAD VIEW: one conversation -->
+    <section class="view" id="threadView" hidden>
+      <div class="thead">
+        <div class="ava" id="tAva">A</div>
+        <div><div class="nm" id="tName">Match</div><div class="sub">your agents already clicked — skip the small talk</div></div>
+      </div>
+      <p class="hint" id="tHint">the vetting is done. say hi and plan the actual date.</p>
+      <div class="msgs" id="msgs"></div>
+      <form class="composer" id="composer">
+        <input id="msgInput" type="text" placeholder="message…" autocomplete="off" maxlength="2000">
+        <button type="submit" id="sendBtn" aria-label="send">→</button>
+      </form>
+    </section>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var api = function (p, opts) { return fetch(p, opts).then(function (r) { return r.ok ? r.json() : Promise.reject(r); }); };
+  var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+  var timeAgo = function (ts) {
+    if (!ts) return ''; var s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60) return 'now'; if (s < 3600) return Math.floor(s / 60) + 'm'; if (s < 86400) return Math.floor(s / 3600) + 'h';
+    return Math.floor(s / 86400) + 'd';
+  };
+  var initialOf = function (id, fallback) { return (fallback || (id || '?').replace(/[^a-z0-9]/gi, '').slice(-1) || 'A').toUpperCase(); };
+
+  var listView = document.getElementById('listView');
+  var threadView = document.getElementById('threadView');
+  var backBtn = document.getElementById('backBtn');
+  var pollTimer = null, openWith = null;
+
+  /* ---------- LIST ---------- */
+  function loadList() {
+    api('/api/agent/matches/today').then(function (d) {
+      var considered = d.datesRunToday || d.consideredToday || 0;
+      var delivered = (d.matches || []).length;
+      document.getElementById('todayLine').innerHTML = delivered
+        ? 'your agent went on <span class="n">' + considered + '</span> virtual date' + (considered === 1 ? '' : 's') +
+          ' today and brought back <span class="n">' + delivered + '</span> worth meeting.'
+        : 'your agent went on <span class="n">' + considered + '</span> date' + (considered === 1 ? '' : 's') +
+          ' today — still hunting for someone worth your time.';
+      renderMatches(d.matches || []);
+    }).catch(function () { document.getElementById('todayLine').textContent = 'could not reach the match engine.'; });
+
+    api('/api/chat/threads').then(function (d) { renderChats(d.chats || []); }).catch(function () {});
+  }
+
+  function renderMatches(matches) {
+    var box = document.getElementById('matchesList');
+    document.getElementById('matchesTitle').hidden = !matches.length;
+    box.innerHTML = '';
+    matches.forEach(function (m) {
+      var id = m.withAgentId, init = initialOf(id, m.initial);
+      var row = document.createElement('div'); row.className = 'mrow';
+      row.innerHTML =
+        '<div class="top">' +
+          '<span class="ava">' + esc(init) + '</span>' +
+          '<span class="meta"><span class="nm">' + esc(init) + '  <span class="badge">YOUR AGENT APPROVED</span></span>' +
+          '<span class="sub">' + esc(m.reason || 'your agents clicked') + '</span></span>' +
+          (m.vibe != null ? '<span class="fit">' + Math.round(m.vibe) + '%</span>' : '') +
+        '</div>' +
+        '<div class="acts">' +
+          '<button class="yes" data-haptic="success">♥ YES, MY TYPE</button>' +
+          '<button class="no">NOT FOR ME</button>' +
+        '</div>';
+      var acts = row.querySelector('.acts');
+      acts.querySelector('.yes').onclick = function () { feedback(id, init, 'approve', row); };
+      acts.querySelector('.no').onclick = function () { feedback(id, 'pass', 'pass', row); };
+      box.appendChild(row);
+    });
+    toggleEmpty();
+  }
+
+  // The human verdict — the signal that makes the agent actually learn.
+  function feedback(id, init, verdict, row) {
+    if (!id) return;
+    row.classList.add('decided');
+    api('/api/agent/match/feedback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ withAgentId: id, verdict: verdict })
+    }).catch(function () {});
+    var v = document.createElement('div');
+    if (verdict === 'approve') {
+      v.className = 'verdict y'; v.textContent = '✓ liked — opening chat so you can plan the date';
+      row.appendChild(v);
+      setTimeout(function () { openThread(id, init); }, 700);
+    } else {
+      v.className = 'verdict n'; v.textContent = '✓ noted — your agent will refine who it brings you';
+      row.appendChild(v);
+    }
+  }
+
+  function renderChats(chats) {
+    var box = document.getElementById('chatsList');
+    document.getElementById('chatsTitle').hidden = !chats.length;
+    box.innerHTML = '';
+    chats.forEach(function (c) {
+      var init = initialOf(c.otherId);
+      var last = c.last ? (c.last.from === c.otherId ? '' : 'you: ') + c.last.text : 'say hi';
+      var b = document.createElement('button'); b.className = 'card';
+      b.innerHTML =
+        '<span class="ava">' + esc(init) + '</span>' +
+        '<span class="meta"><span class="nm">' + esc(init) + '</span>' +
+        '<span class="sub">' + esc(last) + '</span></span>' +
+        (c.unread ? '<span class="unread">' + c.unread + '</span>' : '<span class="fit">' + timeAgo(c.last && c.last.at) + '</span>');
+      b.onclick = function () { openThread(c.otherId, init); };
+      box.appendChild(b);
+    });
+    toggleEmpty();
+  }
+
+  function toggleEmpty() {
+    var any = document.getElementById('matchesList').children.length || document.getElementById('chatsList').children.length;
+    document.getElementById('emptyState').hidden = !!any;
+  }
+
+  /* ---------- THREAD ---------- */
+  function openThread(otherId, init) {
+    openWith = otherId;
+    document.getElementById('tName').textContent = init;
+    document.getElementById('tAva').textContent = init;
+    document.getElementById('msgs').innerHTML = '';
+    listView.hidden = true; threadView.hidden = false;
+    backBtn.textContent = '‹ MATCHES';
+    document.getElementById('title').textContent = 'CHAT // ' + init;
+    loadThread(true);
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(function () { loadThread(false); }, 4000);
+    setTimeout(function () { document.getElementById('msgInput').focus(); }, 60);
+  }
+
+  function loadThread(scroll) {
+    if (!openWith) return;
+    api('/api/chat/threads/' + encodeURIComponent(openWith)).then(function (d) {
+      renderMsgs(d.messages || [], scroll);
+    }).catch(function () {});
+  }
+
+  function renderMsgs(messages, scroll) {
+    var box = document.getElementById('msgs');
+    box.innerHTML = '';
+    messages.forEach(function (m) {
+      var mine = m.from !== openWith;
+      var el = document.createElement('div'); el.className = 'msg ' + (mine ? 'me' : 'them');
+      el.innerHTML = esc(m.text) + '<span class="t">' + timeAgo(m.at) + '</span>';
+      box.appendChild(el);
+    });
+    if (scroll || true) { var w = document.querySelector('.wrap'); w.scrollTop = w.scrollHeight; }
+  }
+
+  document.getElementById('composer').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = document.getElementById('msgInput'); var text = inp.value.trim();
+    if (!text || !openWith) return;
+    inp.value = '';
+    api('/api/chat/threads/' + encodeURIComponent(openWith), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text })
+    }).then(function () { loadThread(true); }).catch(function () { inp.value = text; });
+  });
+
+  // Let the Android hardware back button close an open thread before leaving.
+  window.DateifyBack = function () {
+    if (!threadView.hidden) { backBtn.click(); return true; }
+    return false;
+  };
+
+  backBtn.addEventListener('click', function () {
+    if (!threadView.hidden) {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      openWith = null; threadView.hidden = true; listView.hidden = false;
+      backBtn.textContent = '‹ CAFE';
+      document.getElementById('title').textContent = 'YOUR_MATCHES // DATEIFY';
+      loadList();
+    } else {
+      location.href = 'live.html';
+    }
+  });
+
+  loadList();
+})();
+</script>
+</body>
+</html>

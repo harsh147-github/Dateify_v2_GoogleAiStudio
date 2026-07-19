@@ -1,0 +1,82 @@
+name: CI
+
+# Gate before Render auto-deploys. Today autoDeploy ships straight to prod with
+# no checks; this catches syntax errors, broken requires, and vulnerable deps
+# on every push / PR before they reach paying users.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "V2/Whatif_AutoDates (1)/backend"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install deps
+        run: npm install --no-audit --no-fund
+      - name: Syntax check (all modules load + parse)
+        run: |
+          node --check server.js
+          node --check billing.js
+          node --check entitlements.js
+          node --check store.js
+          node --check matchmaking.js
+          node --check cost-guard.js
+          node --check agent-soul.js
+      - name: Unit tests (money + safety critical paths)
+        run: npm test
+
+      - name: Boot smoke test (server starts + /api/health responds)
+        run: |
+          node server.js &
+          SERVER_PID=$!
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:3000/api/health > /dev/null; then echo "health ok"; break; fi
+            sleep 0.5
+          done
+          curl -sf http://localhost:3000/api/health || (echo "health check FAILED" && kill $SERVER_PID && exit 1)
+          curl -sf http://localhost:3000/api/billing/status || (echo "billing status FAILED" && kill $SERVER_PID && exit 1)
+          kill $SERVER_PID
+      - name: Audit dependencies (high severity only, non-blocking report)
+        run: npm audit --omit=dev --audit-level=high || true
+
+  # Only deploys after the backend job passes, and only on main. Render still
+  # has autoDeploy as a fallback; this makes the gate explicit (tested -> live).
+  deploy:
+    needs: backend
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL secret not set — skipping (Render autoDeploy will still run)."
+            exit 0
+          fi
+          echo "Triggering Render deploy…"
+          curl -fsS -X POST "$HOOK" && echo "Deploy triggered."
+      - name: Wait for backend health to go green
+        env:
+          # Defaults to the live health endpoint so every deploy is verified up;
+          # override with a DATEIFY_HEALTH_URL repo variable if the URL changes.
+          URL: ${{ vars.DATEIFY_HEALTH_URL || 'https://dateify-jg2h.onrender.com/api/health' }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "DATEIFY_HEALTH_URL not set — skipping post-deploy health check (Render autoDeploy still runs)."
+            exit 0
+          fi
+          echo "Polling $URL for up to 5 min…"
+          for i in $(seq 1 60); do
+            if curl -fsS "$URL" | grep -q '"ok":true'; then echo "Backend healthy ✓"; exit 0; fi
+            sleep 5
+          done
+          echo "Backend did not report healthy in time — check Render logs." && exit 1

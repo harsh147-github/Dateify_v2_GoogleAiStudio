@@ -1,0 +1,17 @@
+{
+  "name": "Dateify — AI dating agents",
+  "short_name": "Dateify",
+  "description": "Your AI agent talks, flirts and dates like you — 24/7 — and brings back only the matches worth meeting.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0f0d",
+  "theme_color": "#0d0f0d",
+  "categories": ["social", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

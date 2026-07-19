@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dateify — Welcome</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{
+    --bg-page:#060606;
+    --bg-card:#0c0d0c;
+    --ink:#ffffff;
+    --mono-dim:#6f6f6a;
+    --dollar:#e8485f;
+    --green:#6fe39a;
+    --badge:#c2b3e6;
+    --heart:#e8485f;
+    --tl-red:#ff5f57;
+    --tl-yellow:#febc2e;
+    --tl-green:#28c840;
+    --hair:#1a1a1a;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{ height:100%; }
+
+  body{
+    background:var(--bg-page);
+    background: radial-gradient(circle at 50% 50%, #0c0d0c 0%, #030303 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:16px;
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+  }
+
+  .card{
+    width:660px;
+    max-width:100%;
+    background:var(--bg-card);
+    border:2.5px solid #1a1a1a;
+    border-radius:20px;
+    padding:26px 30px 38px;
+    box-shadow:0 25px 60px rgba(0,0,0,0.8);
+    position:relative;
+  }
+
+  /* ---- top bar ---- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:34px;
+    border-bottom:2px solid #1a1a1a;
+    padding-bottom:12px;
+  }
+  .lights{ display:flex; gap:8px; }
+  .lights span{
+    width:11px; height:11px; border-radius:50%;
+    display:block;
+  }
+  .lights .r{ background:var(--tl-red); }
+  .lights .y{ background:var(--tl-yellow); }
+  .lights .g{ background:var(--tl-green); }
+  .topbar .label{
+    font-family:"Space Grotesk", sans-serif;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.5px;
+    color:var(--mono-dim);
+  }
+
+  /* ---- hero: title + logo — stack on phones to avoid overlap ---- */
+  .hero{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:20px;
+    padding:22px 16px 26px;
+    margin-bottom:30px;
+  }
+  /* corner brackets for the terminal frame */
+  .hero::before,
+  .hero::after{
+    content:"";
+    position:absolute;
+    width:22px; height:22px;
+    border:2px solid var(--hair);
+  }
+  .hero::before{ top:0; left:0; border-right:none; border-bottom:none; }
+  .hero::after{ bottom:0; right:0; border-left:none; border-top:none; }
+  .hero .bracket-tr,
+  .hero .bracket-bl{
+    position:absolute;
+    width:22px; height:22px;
+    border:2px solid var(--hair);
+  }
+  .hero .bracket-tr{ top:0; right:0; border-left:none; border-bottom:none; }
+  .hero .bracket-bl{ bottom:0; left:0; border-right:none; border-top:none; }
+
+  .hero-text{ display:flex; flex-direction:column; align-items:center; width:100%; }
+
+  /* ---- title ---- */
+  .title{
+    font-family:"Pixelify Sans", monospace;
+    font-weight:700;
+    color:var(--ink);
+    font-size:clamp(38px, 11vw, 58px);
+    line-height:0.95;
+    letter-spacing:1px;
+    text-align:center;
+    -webkit-font-smoothing:none;
+    image-rendering:pixelated;
+    max-width:100%;
+  }
+  .title .line{ display:block; }
+  @media (prefers-reduced-motion:no-preference){
+    .topbar .label, .badge, .title .line, .body, .welcome-cta{
+      opacity:0;
+      transform:translateY(10px);
+      animation:riseIn .5s ease forwards;
+    }
+    .topbar .label{ animation-delay:.06s; }
+    .badge{ animation-delay:.12s; }
+    .title .line:nth-child(1){ animation-delay:.18s; }
+    .title .line:nth-child(2){ animation-delay:.28s; }
+    .body{ animation-delay:.36s; }
+    .welcome-cta{ animation-delay:.44s; }
+  }
+  @keyframes riseIn{
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---- version badge ---- */
+  .badge{
+    align-self:flex-start;
+    font-family:"Space Grotesk", sans-serif;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:var(--green);
+    border:1.5px solid rgba(111,227,154,0.3);
+    border-radius:7px;
+    padding:5px 12px;
+    margin-bottom:16px;
+    background:rgba(111,227,154,0.05);
+  }
+
+  /* ---- logo ---- */
+  .logo{
+    flex:none;
+    width:96px; height:96px;
+    background:#111111;
+    border:2.5px solid #1a1a1a;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:4px 4px 0px rgba(0,0,0,0.3);
+  }
+  .heart-grid{
+    display:grid;
+    grid-template-columns:repeat(13, var(--px));
+    grid-template-rows:repeat(13, var(--px));
+    --px:4px;
+  }
+  .heart-grid i{ display:block; width:var(--px); height:var(--px); }
+  .heart-grid i.on{ background:var(--heart); }
+
+  /* ---- body ---- */
+  .body{
+    font-size:14px;
+    line-height:1.7;
+    color:#dad5cb;
+    letter-spacing:0.2px;
+  }
+  .body .dollar{ color:var(--dollar); font-weight:700; }
+  .body .green{ color:var(--green); }
+  @media (max-width: 520px){
+    body{
+      padding:0;
+      align-items:stretch;
+      background:var(--bg-card);
+    }
+    .card{
+      width:100%;
+      min-height:100vh;
+      min-height:100dvh;
+      border-radius:0;
+      border:0;
+      box-shadow:none;
+      padding-top:max(22px, env(safe-area-inset-top));
+      padding-right:max(20px, env(safe-area-inset-right));
+      padding-bottom:max(28px, env(safe-area-inset-bottom));
+      padding-left:max(20px, env(safe-area-inset-left));
+    }
+    .hero{ padding-left:8px; padding-right:8px; }
+    .title{ font-size:clamp(34px, 10.5vw, 48px); }
+    .logo{ width:88px; height:88px; }
+    .heart-grid{ --px:3.6px; }
+  }
+  @media (min-width: 521px){
+    .hero{
+      flex-direction:row;
+      justify-content:space-between;
+      align-items:center;
+      text-align:left;
+      padding:22px 20px 26px;
+    }
+    .hero-text{ align-items:flex-start; }
+    .title{ text-align:left; font-size:58px; }
+    .logo{ width:118px; height:118px; }
+    .heart-grid{ --px:5px; }
+  }
+</style>
+  <script src="mobile-env.js"></script>
+  <script src="flow.js"></script>
+</head>
+<body>
+  <main class="card" data-screen-label="Dateify Welcome">
+    <header class="topbar">
+      <div class="lights">
+        <span class="r"></span>
+        <span class="y"></span>
+        <span class="g"></span>
+      </div>
+      <div class="label">COMMAND-LINE INTERFACE V2.0.1</div>
+    </header>
+
+    <section class="hero">
+      <span class="bracket-tr"></span>
+      <span class="bracket-bl"></span>
+      <div class="logo">
+        <div class="heart-grid" id="heart"></div>
+      </div>
+      <div class="hero-text">
+        <div class="badge">V.0.0.358</div>
+        <h1 class="title">
+          <span class="line">WELCOME TO</span>
+          <span class="line">DATEIFY</span>
+        </h1>
+      </div>
+    </section>
+
+    <p class="body">
+      <span class="dollar">$</span> Tired of those 50/60 red flag talking stages? What if we bring it down to a few of the best <span class="green">"green forests"</span> for you?
+    </p>
+
+    <button class="welcome-cta" data-next="connect.html" type="button">GET STARTED <span aria-hidden="true">→</span></button>
+
+    <p class="legal-foot">18+ only · By continuing you agree to our
+      <a href="terms.html">Terms</a> &amp; <a href="privacy.html">Privacy Policy</a> ·
+      <a href="guidelines.html">Community</a> · <a href="how-it-works.html">How It Works</a> · <a href="account.html">Account</a></p>
+  </main>
+
+  <!-- 18+ age gate: a dating app must confirm adulthood before use (store policy + law). -->
+  <div id="ageGate" class="age-ov" hidden>
+    <div class="age-card" role="dialog" aria-modal="true" aria-labelledby="ageTitle">
+      <h2 id="ageTitle">What's your date of birth?</h2>
+      <p>Dateify is an 18+ dating app. Enter your date of birth to confirm you're an adult.</p>
+      <input id="ageDob" class="age-dob" type="date" aria-label="Date of birth">
+      <p class="age-err" id="ageErr" hidden></p>
+      <button id="ageYes" class="age-yes" type="button">Continue</button>
+      <p class="age-fine">By continuing you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+    </div>
+  </div>
+
+  <style>
+    .legal-foot{ margin-top:18px; text-align:center; font-size:11px; color:var(--mono-dim); line-height:1.7; }
+    .legal-foot a{ color:var(--mono-dim); text-decoration:underline; }
+    .age-ov{ position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center;
+      background:rgba(6,6,6,.86); backdrop-filter:blur(8px); padding:22px; }
+    /* CRITICAL: author `display:flex` above overrides the browser's default
+       [hidden]{display:none}, so without this the gate never actually hides
+       and keeps blocking every tap. This makes the hidden state win. */
+    .age-ov[hidden]{ display:none !important; }
+    .age-dob{ display:block; width:100%; margin-bottom:12px; padding:13px 14px; border:1px solid #2a2a2a;
+      border-radius:12px; background:#141414; color:#f4f1ea; font-family:inherit; font-size:15px;
+      -webkit-appearance:none; appearance:none; }
+    .age-dob::-webkit-calendar-picker-indicator{ filter:invert(1); opacity:.7; }
+    .age-err{ color:#ff6a3d; font-size:12px !important; margin:0 0 12px !important; }
+    .age-err[hidden]{ display:none; }
+    .age-card{ max-width:360px; width:100%; background:#0b0b0b; border:1px solid #2a2a2a; border-radius:18px;
+      padding:28px 24px; text-align:center; box-shadow:0 24px 80px rgba(0,0,0,.6); }
+    .age-card h2{ font-family:"Pixelify Sans",monospace; font-size:24px; color:#f4f1ea; margin-bottom:8px; }
+    .age-card p{ font-size:13px; color:#9a9a96; line-height:1.6; margin-bottom:18px; }
+    .age-yes{ display:block; width:100%; padding:14px; border:0; border-radius:12px; cursor:pointer;
+      background:#5fd97a; color:#0b0f0c; font-weight:700; font-family:inherit; font-size:15px; }
+    .age-no{ display:block; width:100%; margin-top:10px; padding:12px; border:1px solid #2a2a2a; border-radius:12px;
+      cursor:pointer; background:transparent; color:#9a9a96; font-family:inherit; font-size:13px; }
+    .age-fine{ margin-top:16px !important; font-size:11px !important; }
+    .age-fine a{ color:#ff6a3d; }
+  </style>
+
+  <script>
+    (function ageGate(){
+      try { if (localStorage.getItem('dateify.ageVerified') === '1') return; } catch(e){}
+      var ov = document.getElementById('ageGate'); if (!ov) return;
+      var dob = document.getElementById('ageDob');
+      var err = document.getElementById('ageErr');
+      // Cap the picker at today so a future date can't be chosen.
+      try { dob.max = new Date().toISOString().slice(0,10); } catch(e){}
+      ov.hidden = false;
+      function ageFrom(dstr){
+        var d = new Date(dstr); if (isNaN(d.getTime())) return null;
+        var t = new Date();
+        var a = t.getFullYear() - d.getFullYear();
+        var m = t.getMonth() - d.getMonth();
+        if (m < 0 || (m === 0 && t.getDate() < d.getDate())) a--;
+        return a;
+      }
+      function showErr(msg){ err.textContent = msg; err.hidden = false; }
+      document.getElementById('ageYes').addEventListener('click', function(){
+        var val = dob.value;
+        if (!val){ showErr('Please enter your date of birth.'); return; }
+        var age = ageFrom(val);
+        if (age === null || age > 120){ showErr('Please enter a valid date of birth.'); return; }
+        if (age < 18){
+          ov.querySelector('.age-card').innerHTML =
+            '<h2>Sorry</h2><p>You must be 18 or older to use Dateify.</p>';
+          return;
+        }
+        try { localStorage.setItem('dateify.ageVerified','1'); localStorage.setItem('dateify.dob', val); } catch(e){}
+        ov.hidden = true;
+      });
+    })();
+  </script>
+
+  <style>
+    .welcome-cta{
+      margin:26px auto 16px; display:flex; align-items:center; justify-content:center; gap:10px;
+      width:calc(100% - 8px); padding:15px 20px; cursor:pointer;
+      background:#ffffff; color:#1a1a1a; border:2.5px solid #1a1a1a; border-radius:12px;
+      font-family:inherit; font-weight:800; letter-spacing:.08em; text-transform:uppercase; font-size:14px;
+      box-shadow:4px 4px 0px rgba(255,255,255,0.1); transition:all 0.1s ease;
+    }
+    .welcome-cta:hover{ background:#f4f3ee; border-color:#ffffff; }
+    .welcome-cta:active{ transform:translate(2px, 2px); box-shadow:0px 0px 0px rgba(0,0,0,0); }
+  </style>
+
+  <script>
+    // Pixel-art heart with a smiling face. '#' = filled pixel.
+    const HEART = [
+      "..###...###..",
+      ".#...#.#...#.",
+      "#.....#.....#",
+      "#...........#",
+      "#..#.....#..#",
+      "#...........#",
+      "#...#...#...#",
+      ".#...###...#.",
+      "..#.......#..",
+      "...#.....#...",
+      "....#...#....",
+      ".....#.#.....",
+      "......#......"
+    ];
+    const grid = document.getElementById('heart');
+    HEART.forEach(row => {
+      for (const ch of row) {
+        const cell = document.createElement('i');
+        if (ch === '#') cell.className = 'on';
+        grid.appendChild(cell);
+      }
+    });
+  </script>
+</body>
+</html>

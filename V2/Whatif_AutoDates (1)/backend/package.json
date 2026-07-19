@@ -1,0 +1,24 @@
+{
+  "name": "dateify-auth-backend",
+  "version": "1.0.0",
+  "description": "Phone/email OTP auth backend for the Dateify login screen",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js",
+    "test": "node --test test/critical.test.js test/engine.test.js test/vector.test.js test/messaging.test.js test/geo.test.js",
+    "simulate": "node test/simulate.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0",
+    "express": "^4.19.2",
+    "helmet": "^7.2.0",
+    "multer": "^2.2.0",
+    "pg": "^8.22.0",
+    "razorpay": "^2.9.6",
+    "resend": "^4.0.0",
+    "sharp": "^0.33.5",
+    "twilio": "^5.3.0"
+  }
+}

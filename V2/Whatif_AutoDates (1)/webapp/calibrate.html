@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dateify — Vibe Calibration</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{
+    --bg-page:#060606;
+    --bg-screen:#0c0d0c;
+    --bg-term:#111111;
+    --ink:#ffffff;
+    --mono-dim:#6f6f6a;
+    --teal:#6fe39a;
+    --red:#e8485f;
+    --green:#6fe39a;
+    --ai-bubble:#ffffff;
+    --hair:#1a1a1a;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  html,body{ height:100%; }
+
+  body{
+    background:var(--bg-page);
+    background: radial-gradient(circle at 50% 50%, #0c0d0c 0%, #030303 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:16px;
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+    color:var(--ink);
+  }
+
+  .screen{
+    width:420px;
+    max-width:100%;
+    height:780px;
+    max-height:calc(100vh - 32px);
+    background:var(--bg-screen);
+    border:2.5px solid #1a1a1a;
+    border-radius:20px;
+    box-shadow:0 25px 60px rgba(0,0,0,0.8);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  /* ---- app header ---- */
+  .app-header{
+    flex:none;
+    display:flex; align-items:center; justify-content:space-between;
+    font-family:"Space Grotesk", sans-serif;
+    font-size:11px; font-weight:800; letter-spacing:0.8px; color:#faf9f6;
+    background:#090909;
+    padding:14px 16px;
+    border-bottom:2px solid #1a1a1a;
+  }
+  .app-header .right{ display:flex; align-items:center; gap:7px; color:#6fe39a; }
+  .dot-green{ width:6px; height:6px; border-radius:50%; background:var(--green); display:inline-block; box-shadow:0 0 8px var(--green); }
+
+  /* ---- persona header (chat) ---- */
+  .chat-head{
+    flex:none;
+    display:flex; align-items:center; gap:12px;
+    padding:12px 14px;
+    background:#0e100e;
+    border-bottom:2px solid #1a1a1a;
+  }
+  .chat-back{
+    color: #faf9f6 !important;
+    background: #161616 !important;
+    border: 1.5px solid #2a2a2a !important;
+    border-radius: 6px;
+    font-size: 10px !important;
+    font-weight: 700;
+    padding: 4px 8px !important;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .chat-back:hover {
+    background: #242424 !important;
+    border-color: #444444 !important;
+  }
+  .avatar{
+    flex:none; width:38px; height:38px; border-radius:50%;
+    background:#faf9f6; color:#1a1a1a;
+    border:2px solid #1a1a1a;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Space Grotesk", sans-serif; font-weight:800; font-size:16px;
+    position:relative;
+  }
+  .avatar .online{
+    position:absolute; right:-1px; bottom:-1px;
+    width:9px; height:9px; border-radius:50%;
+    background:var(--green); border:1.5px solid #0e100e;
+    box-shadow:0 0 6px var(--green);
+  }
+  .chat-id{ flex:1; min-width:0; }
+  .chat-name{ font-family:"Space Grotesk", sans-serif; font-size:13px; font-weight:800; letter-spacing:0.5px; color:#faf9f6; display:flex; align-items:center; gap:6px; }
+  .chat-name .tag{ font-family:"JetBrains Mono", monospace; font-size:7.5px; letter-spacing:0.5px; color:#128238; border:1px solid rgba(18,130,56,0.3); background:rgba(18,130,56,0.1); border-radius:4px; padding:1px 4px; font-weight:700; }
+  .chat-status{ font-size:9px; color:var(--mono-dim); margin-top:2px; }
+
+  /* progress bar */
+  .calib{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+  .calib-label{ font-size:7.5px; font-weight:800; letter-spacing:0.5px; color:var(--mono-dim); }
+  .calib-bar{ width:58px; height:6px; border-radius:3px; background:#1a1a1a; border:1px solid #2a2a2a; overflow:hidden; }
+  .calib-fill{ height:100%; width:0%; background:var(--red); transition:width .4s ease; }
+
+  /* ---- chat scroll ---- */
+  .chat-scroll{
+    flex:1; min-height:0; overflow-y:auto;
+    padding:14px;
+    display:flex; flex-direction:column; gap:12px;
+    scroll-behavior:smooth;
+    background:#060606;
+  }
+  /* persistent reassurance strip under the header */
+  .calib-note{
+    display:flex; align-items:flex-start; gap:8px;
+    padding:10px 14px;
+    background:#111111;
+    border-bottom:2px solid #1a1a1a;
+    font-size:9.5px; line-height:1.5;
+    color:#9a9a96;
+  }
+  .calib-note .ico{ flex:none; font-size:12px; }
+  .calib-note b{ color:#ffffff; }
+  /* honest "AI warming up" indicator when the server is on stubs */
+  .calib-warn{
+    display:none;
+    align-self:stretch;
+    background:rgba(232,72,95,0.06);
+    border:1.5px solid rgba(232,72,95,0.25);
+    border-radius:10px; padding:9px 12px;
+    font-size:9px; line-height:1.5; color:#e8485f;
+  }
+  .calib-warn.show{ display:block; }
+
+  .sys-line{
+    align-self:stretch;
+    background:#111111; color:#9a9a96;
+    border:2px solid #1a1a1a;
+    border-radius:10px; padding:12px;
+    font-size:9.5px; line-height:1.6;
+  }
+  .sys-line .g{ color:#6fe39a; font-weight:800; }
+  .sys-line .d{ color:#555552; }
+
+  .day{
+    align-self:center;
+    font-size:8px; letter-spacing:1px; color:#555552;
+    margin:4px 0;
+    font-weight:700;
+  }
+
+  .row{ display:flex; align-items:flex-end; gap:10px; max-width:85%; }
+  .row.ai{ align-self:flex-start; }
+  .row.me{ align-self:flex-end; flex-direction:row-reverse; }
+  .row .av{
+    flex:none; width:24px; height:24px; border-radius:50%;
+    background:#ffffff; color:#1a1a1a; border:1.5px solid #1a1a1a;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Space Grotesk", sans-serif; font-size:11px; font-weight:800;
+  }
+  .row.me .av{ display:none; }
+  .bubble{
+    font-size:11.5px; line-height:1.45;
+    padding:10px 13px; border-radius:12px;
+    word-break:break-word;
+    font-family:"JetBrains Mono", monospace !important;
+  }
+  .row.ai .bubble{ background:#ffffff; color:#1a1a1a; border:2px solid #1a1a1a; border-bottom-left-radius:0px; box-shadow:2px 2px 0px rgba(0,0,0,0.1); }
+  .row.me .bubble{ background:#1a1a1a; color:#faf9f6; border:1.5px solid #3a3a3a; border-bottom-right-radius:0px; box-shadow:2px 2px 0px rgba(0,0,0,0.3); }
+
+  /* typing indicator */
+  .typing .bubble{ display:flex; gap:4px; padding:12px 14px; background:#111111; border:1.5px solid #222222; }
+  .typing .bubble i{ width:5px; height:5px; border-radius:50%; background:#6f6f6a; display:block; animation:bounce 1.2s infinite; }
+  .typing .bubble i:nth-child(2){ animation-delay:.15s; }
+  .typing .bubble i:nth-child(3){ animation-delay:.3s; }
+  @keyframes bounce{ 0%,60%,100%{ transform:translateY(0); opacity:.5; } 30%{ transform:translateY(-4px); opacity:1; } }
+
+  /* ---- finish banner ---- */
+  .finish-banner{
+    flex:none;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin:0 12px 12px; padding:12px;
+    background:#ffffff; border:2px solid #1a1a1a; border-radius:12px;
+    transform:translateY(8px); opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    box-shadow:4px 4px 0px rgba(0,0,0,0.1);
+  }
+  .finish-banner.show{ transform:translateY(0); opacity:1; pointer-events:auto; }
+  .finish-banner[hidden]{ display:none; }
+  .finish-banner .txt{ font-size:10px; line-height:1.4; color:#6f6f6a; }
+  .finish-banner .txt b{ color:#1a1a1a; }
+  .finish-btn{
+    flex:none; display:flex; align-items:center; gap:6px;
+    background:#1a1a1a; color:#fff; border:none; cursor:pointer;
+    border-radius:8px; padding:9px 12px;
+    font-family:"JetBrains Mono", monospace; font-size:10px; font-weight:800; letter-spacing:0.5px;
+    box-shadow:2px 2px 0px #6f6f6a; transition:all 0.1s ease;
+  }
+  .finish-btn:active {
+    transform:translate(1px, 1px);
+    box-shadow: 0px 0px 0px #1a1a1a;
+  }
+  .finish-btn svg{ width:12px; height:12px; }
+
+  /* ---- composer ---- */
+  .composer{
+    flex:none;
+    display:flex; align-items:center; gap:10px;
+    padding:12px;
+    padding-bottom:max(12px, env(safe-area-inset-bottom));
+    border-top:2px solid #1a1a1a;
+    background:#090909;
+  }
+  .composer input{
+    flex:1; min-width:0;
+    background:#121212; border:2px solid #222222; border-radius:8px;
+    padding:11px 14px; outline:none;
+    font-family:"JetBrains Mono", monospace; font-size:11.5px; color:#ffffff;
+  }
+  .composer input::placeholder{ color:#555552; }
+  .composer input:focus{ border-color:#6fe39a; }
+  .send{
+    flex:none; width:38px; height:38px; border-radius:8px;
+    background:#1a1a1a; border:2px solid #333333; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.12s ease;
+    box-shadow: 2px 2px 0px #000;
+  }
+  .send:active{ transform:translate(1px,1px); box-shadow: 0px 0px 0px #000; }
+  .send:disabled{ opacity:0.3; cursor:default; pointer-events:none; }
+  .send svg{ width:16px; height:16px; color:#fff; }
+
+  /* ---- success overlay ---- */
+  .done-overlay{
+    position:absolute; inset:0; z-index:30;
+    background:#0c0d0c;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:24px;
+    opacity:0; pointer-events:none; transition:opacity .3s ease;
+  }
+  .done-overlay.show{ opacity:1; pointer-events:auto; }
+  .done-kicker{ font-family:"Space Grotesk", sans-serif; font-size:11px; font-weight:800; letter-spacing:1.5px; color:#6fe39a; margin-bottom:8px; }
+  .done-title{ font-family:"Space Grotesk", sans-serif; font-size:24px; font-weight:800; line-height:1.2; margin-bottom:16px; color:#ffffff; }
+  .done-title em{ color:var(--teal); font-style:normal; text-decoration:underline; text-decoration-color:#128238; }
+  .done-term{
+    background:#111111; border:2px solid #1a1a1a; border-radius:12px; padding:14px;
+    font-size:10px; line-height:1.6; color:#faf9f6;
+    white-space:pre-wrap; word-break:break-word; margin-bottom:14px;
+  }
+  .done-term .g{ color:#6fe39a; font-weight:800; } .done-term .a{ color:#c79466; font-weight:700; } .done-term .d{ color:#555552; }
+  .done-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px; }
+  .done-tags span{ font-size:9.5px; font-weight:700; color:#faf9f6; border:1.5px solid #1a1a1a; background:#111111; border-radius:4px; padding:4px 8px; }
+  .done-cta{
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    background:#ffffff; color:#1a1a1a; border:2.5px solid #1a1a1a; cursor:pointer;
+    border-radius:12px; padding:14px 16px;
+    font-family:"JetBrains Mono", monospace; font-size:11.5px; font-weight:800; letter-spacing:0.5px;
+    box-shadow:4px 4px 0px rgba(255,255,255,0.1);
+    transition:all 0.1s ease;
+  }
+  .done-cta:active {
+    transform:translate(2px, 2px);
+    box-shadow: 0px 0px 0px rgba(0,0,0,0);
+  }
+  .done-cta svg{ width:15px; height:15px; }
+  .done-redo{ text-align:center; margin-top:16px; }
+  .done-redo a{ font-size:9.5px; font-weight:700; color:var(--mono-dim); text-decoration:underline; cursor:pointer; }
+
+  /* ---- toast ---- */
+  .toast{
+    position:absolute; left:50%; bottom:80px; transform:translate(-50%, 18px);
+    background:#ffffff; color:#1a1a1a; border:2px solid #1a1a1a; font-size:10px; font-weight:800;
+    padding:10px 14px; border-radius:8px;
+    opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+    z-index:40; max-width:86%; text-align:center;
+    box-shadow:4px 4px 0px rgba(0,0,0,0.1);
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  /* phones: edge-to-edge */
+  button, a, input{ -webkit-tap-highlight-color:transparent; }
+  button{ touch-action:manipulation; }
+  @media (max-width: 520px){
+    body{ padding:0; background:#060606; align-items:stretch; }
+    .screen{
+      width:100%; max-width:100%;
+      height:100vh; height:100dvh; max-height:none;
+      border-radius:0; border:none;
+    }
+    .app-header{ padding-top:max(14px, env(safe-area-inset-top)); }
+  }
+  @media (max-width: 360px){
+    .bubble{ font-size:11px; }
+    .done-title{ font-size:20px; }
+  }
+</style>
+  <script src="mobile-env.js"></script>
+  <script src="flow.js"></script>
+</head>
+<body>
+  <main class="screen" data-screen-label="Vibe Calibration">
+    <header class="app-header">
+      <span>AGENT_01 // CALIBRATING</span>
+      <span class="right"><span class="dot-green"></span>SECURE</span>
+    </header>
+
+    <!-- persona header -->
+    <div class="chat-head">
+      <button class="chat-back" id="backBtn" type="button" aria-label="Back">&lsaquo;</button>
+      <div class="avatar" id="headAvatar">A<span class="online"></span></div>
+      <div class="chat-id">
+        <div class="chat-name"><span id="personaName">ARJUN</span> <span class="tag">VIBE_AI</span></div>
+        <div class="chat-status" id="chatStatus">getting to know you · online</div>
+      </div>
+      <div class="calib">
+        <div class="calib-label">CALIBRATION</div>
+        <div class="calib-bar"><div class="calib-fill" id="calibFill"></div></div>
+      </div>
+    </div>
+
+    <!-- persistent reassurance: this isn't a real match -->
+    <div class="calib-note">
+      <span class="ico">💬</span>
+      <span>Don't worry about impressing this AI — <b>it's not a real match.</b> This chat is just so Dateify can learn <b>your</b> talking style, and use it later when your agent talks to real people for you.</span>
+    </div>
+
+    <!-- chat -->
+    <div class="chat-scroll" id="chatScroll">
+      <div class="sys-line"><span class="g">$</span> ./dateify --calibrate-personality<br><span class="d">// Your match is an AI. Chat like yourself — pickup lines, banter, Hinglish, whatever's you. The agent learns your <b>real</b> voice. Fake it and this whole thing is pointless.</span></div>
+      <div class="calib-warn" id="calibWarn">⚡ Dateify's AI brain is warming up — replies may be basic for a moment. Your answers are still being saved.</div>
+      <div class="day">TODAY</div>
+    </div>
+
+    <!-- finish banner -->
+    <div class="finish-banner" id="finishBanner" hidden>
+      <div class="txt"><b>Enough to calibrate.</b> Keep chatting, or lock it in.</div>
+      <button class="finish-btn" id="finishBtn" type="button">
+        FINISH
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+    </div>
+
+    <!-- composer -->
+    <form class="composer" id="composer">
+      <input id="msgInput" type="text" placeholder="Type a message…" autocomplete="off" aria-label="Message">
+      <button class="send" id="sendBtn" type="submit" aria-label="Send" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+      </button>
+    </form>
+
+    <!-- success overlay -->
+    <div class="done-overlay" id="doneOverlay">
+      <div class="done-kicker">CALIBRATION_COMPLETE</div>
+      <h2 class="done-title">Your agent now sounds like <em>you.</em></h2>
+      <div class="done-term" id="doneTerm"></div>
+      <div class="done-tags" id="doneTags"></div>
+      <button class="done-cta" id="doneCta" type="button">
+        <span>CONTINUE</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </button>
+      <p class="done-redo"><a id="redoBtn">RECALIBRATE FROM SCRATCH</a></p>
+    </div>
+
+    <!-- toast -->
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script src="chat-training.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>

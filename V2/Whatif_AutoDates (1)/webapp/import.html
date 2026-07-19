@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dateify — Feed Your Agent</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{
+    --bg-page:#ececec;
+    --bg-screen:#ffffff;
+    --bg-card:#0a0a0a;
+    --field-bg:#ffffff;
+    --ink:#e9e4da;
+    --mono-dim:#000000;
+    --mono-dimmer:#534e47;
+    --accent-tan:#c79466;
+    --teal:#5bb6a6;
+    --red:#e8485f;
+    --badge:#c2b3e6;
+    --heart:#e8485f;
+    --hair:rgba(0,0,0,0.13);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  html,body{ height:100%; }
+
+  body{
+    background:var(--bg-page);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:28px 16px;
+    font-family:"JetBrains Mono", ui-monospace, monospace;
+    color:#000;
+  }
+
+  .screen{
+    width:392px;
+    max-width:100%;
+    max-height: min(100vh - 28px, 920px);
+    background:var(--bg-screen);
+    border-radius:30px;
+    box-shadow:0 40px 100px rgba(0,0,0,0.6);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  .scroll{
+    padding:22px 22px 28px;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* ---- app header ---- */
+  .app-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:10px;
+    letter-spacing:1.4px;
+    color:var(--mono-dim);
+    padding-bottom:16px;
+    border-bottom:1px solid var(--hair);
+    margin-bottom:18px;
+  }
+  .app-header .right{ display:flex; align-items:center; gap:7px; }
+  .dot-red{ width:6px; height:6px; border-radius:50%; background:var(--red); display:inline-block; }
+
+  /* ---- terminal card ---- */
+  .terminal-card{
+    background:var(--bg-card);
+    border:1px solid var(--hair);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .tc-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 18px;
+  }
+  .lights{ display:flex; gap:6px; }
+  .lights span{ width:9px; height:9px; border-radius:50%; display:block; }
+  .lights .r{ background:#ff5f57; }
+  .lights .y{ background:#febc2e; }
+  .lights .g{ background:#28c840; }
+  .tc-bar .tag{ font-size:10px; letter-spacing:1.3px; color:var(--accent-tan); }
+
+  .tc-inner{ padding:8px 20px 24px; }
+  .tc-subbar{
+    display:flex; align-items:center; gap:8px;
+    margin-bottom:12px;
+  }
+  .lights-sm span{ width:5px; height:5px; }
+  .tc-subbar .lbl{ font-size:8.5px; letter-spacing:1px; color:var(--mono-dimmer); }
+
+  .badge{
+    display:inline-block;
+    font-size:10px; letter-spacing:1px;
+    color:var(--badge);
+    border:1px solid rgba(194,179,230,0.5);
+    border-radius:6px;
+    padding:4px 10px;
+    margin-bottom:14px;
+  }
+
+  .hero{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .title{
+    font-family:"Pixelify Sans", monospace;
+    font-weight:700;
+    color:var(--ink);
+    font-size:37px;
+    line-height:0.88;
+    letter-spacing:0.5px;
+    -webkit-font-smoothing:none;
+  }
+  .title .line{ display:block; white-space:nowrap; }
+  @media (prefers-reduced-motion:no-preference){
+    .title{ animation:titleBreath 2.8s ease-in-out 0.9s infinite; }
+    .title .line{ animation:lineIn 0.6s cubic-bezier(.2,.7,.2,1) both; }
+    .title .line:nth-child(2){ animation-delay:0.16s; }
+  }
+  @keyframes lineIn{
+    from{ opacity:0; transform:translateX(-14px); }
+    to{ opacity:1; transform:translateX(0); }
+  }
+  @keyframes titleBreath{
+    0%,100%{ text-shadow:0 0 0 rgba(232,72,95,0); transform:translateY(0); }
+    50%{ text-shadow:0 0 20px rgba(232,72,95,0.4); transform:translateY(-1px); }
+  }
+  .logo{
+    flex:none;
+    width:74px; height:74px;
+    background:#f5f3ee;
+    border-radius:13px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .heart-grid{
+    display:grid;
+    grid-template-columns:repeat(13, var(--px));
+    grid-template-rows:repeat(13, var(--px));
+    --px:3.7px;
+    transform-origin:center center;
+  }
+  .heart-grid i{ display:block; width:var(--px); height:var(--px); }
+  .heart-grid i.on{ background:var(--heart); }
+  @keyframes heartbeat{
+    0%, 38%, 100%{ transform:scale(1); }
+    10%{ transform:scale(1.22); }
+    20%{ transform:scale(1.04); }
+    30%{ transform:scale(1.16); }
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .heart-grid{ animation:heartbeat 1.5s ease-in-out infinite; }
+  }
+
+  .tc-body{
+    font-size:10.5px;
+    line-height:1.65;
+    color:#b9b4aa;
+    margin-top:16px;
+  }
+  .tc-body .dollar{ color:#ff6a3d; font-weight:700; }
+  .tc-body .green{ color:#5fd97a; }
+
+  /* ---- intent block ---- */
+  .intent{ margin-top:26px; }
+  .kicker{
+    font-size:11px; letter-spacing:2.5px;
+    color:var(--mono-dim);
+    margin-bottom:12px;
+  }
+  .headline{
+    font-family:"Newsreader", Georgia, serif;
+    font-weight:400;
+    font-size:21px;
+    line-height:1.32;
+    letter-spacing:0.2px;
+    color:#000;
+  }
+  .headline em{ font-style:italic; }
+  .headline .wink{ font-style:normal; }
+
+  /* ---- auth toggle ---- */
+  .authtabs{
+    display:flex; gap:6px;
+    margin-top:20px;
+    border:1px solid var(--hair);
+    border-radius:11px;
+    padding:4px;
+    background:#fff;
+  }
+  .authtab{
+    flex:1; padding:11px 0;
+    border:none; border-radius:8px;
+    background:transparent; cursor:pointer;
+    font-family:"JetBrains Mono", monospace;
+    font-size:11px; letter-spacing:1.5px; color:#000;
+    transition:background .15s ease, color .15s ease;
+  }
+  .authtab.active{ background:#000; color:#fff; }
+
+  /* ---- form ---- */
+  .field{
+    display:flex; align-items:center; gap:12px;
+    margin-top:12px;
+    background:var(--field-bg);
+    border:1px solid var(--hair);
+    border-radius:11px;
+    padding:15px 16px;
+  }
+  .field .chev{ color:#000; font-size:14px; line-height:1; }
+  .field input{
+    flex:1;
+    background:transparent; border:none; outline:none;
+    font-family:"JetBrains Mono", monospace;
+    font-size:12.5px; letter-spacing:1.5px;
+    color:#000;
+  }
+  .field input::placeholder{ color:#8a8a8a; }
+
+  .btn-primary{
+    width:100%;
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:14px;
+    background:#000;
+    border:1px solid var(--hair);
+    border-radius:11px;
+    padding:17px 18px;
+    cursor:pointer;
+  }
+  .btn-primary span{
+    font-size:12.5px; font-weight:700; letter-spacing:1.5px; color:#fff;
+  }
+  .btn-primary svg{ width:17px; height:17px; color:#fff; }
+
+  .fineprint{
+    margin-top:16px;
+    font-size:8.5px; line-height:1.8; letter-spacing:0.6px;
+    color:#000;
+    text-align:center;
+  }
+  .fineprint a{ color:#000; text-decoration:underline; }
+
+  /* ---- alt methods ---- */
+  .divider{ height:1px; background:var(--hair); margin:24px 0 20px; }
+  .alt-label{
+    text-align:center;
+    font-size:9.5px; letter-spacing:2.5px;
+    color:#000;
+    margin-bottom:16px;
+  }
+  .alt-row{ display:flex; flex-direction:column; gap:12px; }
+  .alt-btn{
+    display:flex; align-items:center; justify-content:flex-start; gap:12px;
+    border:1px solid var(--hair);
+    border-radius:11px;
+    padding:15px 16px;
+    background:transparent;
+    cursor:pointer;
+    text-align:left;
+    line-height:1.35;
+    font-size:11px; letter-spacing:1.3px; color:#000;
+  }
+  .alt-btn svg{ width:16px; height:16px; flex:none; color:var(--mono-dim); }
+
+  .tagline{
+    text-align:center;
+    font-family:"Newsreader", Georgia, serif;
+    font-style:italic;
+    font-size:15px;
+    color:#000;
+    margin:28px 0 26px;
+  }
+
+  /* ---- bottom tab bar ---- */
+  .tabbar{
+    display:flex; align-items:center; justify-content:space-around;
+    border-top:1px solid var(--hair);
+    padding:16px 22px 22px;
+  }
+  .tabbar button{
+    background:none; border:none; cursor:pointer;
+    color:var(--mono-dim);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .tabbar button svg{ width:22px; height:22px; }
+  .tabbar button.active{ color:var(--red); }
+
+  /* ---- interactive auth states ---- */
+  .view[hidden]{ display:none; }
+  #credForm, #otpForm{ display:block; }
+
+  .err{
+    margin-top:10px;
+    font-size:10px; letter-spacing:0.6px;
+    color:var(--red);
+    line-height:1.5;
+  }
+  .err[hidden]{ display:none; }
+
+  .field.invalid{ border-color:var(--red); }
+
+  /* spinner inside primary button */
+  .btn-primary[disabled]{ opacity:0.85; cursor:progress; }
+  .btn-primary .spinner{
+    width:16px; height:16px; flex:none;
+    border:2px solid rgba(255,255,255,0.35);
+    border-top-color:#fff;
+    border-radius:50%;
+    animation:spin 0.7s linear infinite;
+  }
+  .btn-primary .spinner[hidden]{ display:none; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* otp view */
+  .backlink{
+    background:none; border:none; cursor:pointer;
+    font-family:"JetBrains Mono", monospace;
+    font-size:10px; letter-spacing:1.4px; color:#000;
+    padding:0; margin-bottom:14px;
+  }
+  .otp-sent{
+    font-size:11px; letter-spacing:0.6px; color:#000;
+    margin-bottom:16px; line-height:1.5;
+  }
+  .otp-sent span{ font-weight:700; }
+  .otp-inputs{ display:flex; gap:8px; }
+  .otp-cell{
+    flex:1; min-width:0;
+    aspect-ratio:1/1.15;
+    text-align:center;
+    background:#fff;
+    border:1px solid var(--hair);
+    border-radius:10px;
+    font-family:"JetBrains Mono", monospace;
+    font-size:20px; font-weight:700; color:#000;
+    outline:none;
+  }
+  .otp-cell:focus{ border-color:#000; }
+  .otp-cell.filled{ border-color:#000; }
+
+  .resend{ margin-top:14px; }
+  .resend a{ color:#000; text-decoration:underline; }
+  .resend a.disabled{ color:#9a958c; text-decoration:none; pointer-events:none; }
+  #resendTimer{ color:#9a958c; }
+
+  .devhint{
+    margin-top:12px;
+    font-size:9px; letter-spacing:0.5px;
+    color:#9a958c;
+    border:1px dashed var(--hair);
+    border-radius:8px;
+    padding:8px 10px;
+    line-height:1.5;
+  }
+  .devhint[hidden]{ display:none; }
+  .devhint b{ color:#000; }
+
+  /* success view */
+  .success-box{
+    border:1px solid var(--hair);
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:14px;
+  }
+  .success-ping{
+    display:inline-block;
+    color:#28a745; font-size:11px;
+    margin-bottom:8px;
+    animation:successPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes successPulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.25; } }
+  .success-title{
+    font-family:"JetBrains Mono", monospace;
+    font-size:15px; font-weight:700; letter-spacing:1px; color:#000;
+    margin-bottom:6px;
+  }
+  .success-sub{ font-size:11px; letter-spacing:0.4px; color:#000; line-height:1.5; }
+  .success-sub span{ font-weight:700; }
+
+  /* policy modal */
+  .modal-overlay{
+    position:absolute; inset:0;
+    background:rgba(0,0,0,0.45);
+    display:flex; align-items:flex-end;
+    opacity:0; pointer-events:none;
+    transition:opacity .2s ease;
+    border-radius:30px;
+    z-index:20;
+  }
+  .modal-overlay.open{ opacity:1; pointer-events:auto; }
+  .modal{
+    width:100%;
+    background:#fff;
+    border-radius:22px 22px 30px 30px;
+    padding:24px 22px 28px;
+    transform:translateY(12px);
+    transition:transform .2s ease;
+  }
+  .modal-overlay.open .modal{ transform:translateY(0); }
+  .modal h3{
+    font-family:"JetBrains Mono", monospace;
+    font-size:13px; letter-spacing:1px; color:#000; margin-bottom:12px;
+  }
+  .modal p{ font-size:11px; line-height:1.7; color:#333; margin-bottom:14px; }
+  .modal .modal-close{
+    width:100%; border:1px solid var(--hair); background:#000; color:#fff;
+    border-radius:11px; padding:13px; cursor:pointer;
+    font-family:"JetBrains Mono", monospace; font-size:11px; letter-spacing:1.5px;
+  }
+
+  /* toast */
+  .toast{
+    position:absolute; left:50%; bottom:22px; transform:translate(-50%, 18px);
+    background:#000; color:#fff;
+    font-size:10.5px; letter-spacing:0.8px;
+    padding:11px 16px; border-radius:10px;
+    opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:25; max-width:86%; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  /* ---- screen 2 transition ---- */
+  .term-screen{ transition:opacity .35s ease; }
+  .term-screen[hidden]{ display:none; }
+  .term-screen.fading{ opacity:0; }
+
+  .fade-section{ transition:opacity .4s ease, transform .4s ease; }
+  .fade-section[hidden]{ display:none; }
+  .fade-section.out{ opacity:0; transform:translateY(10px); pointer-events:none; }
+
+  #below2{ margin-top:26px; }
+
+  .term2-prompt{
+    font-family:"JetBrains Mono", monospace;
+    font-size:11px; letter-spacing:0.5px;
+    color:#8a857c;
+    margin:6px 0 14px;
+  }
+  .term2-prompt .green{ color:#5fd97a; }
+  .term2-body{
+    font-family:"JetBrains Mono", monospace;
+    font-size:13px; line-height:1.8;
+    color:#e3ded4;
+    min-height:152px;
+  }
+  .term2-body .green{ color:#5fd97a; }
+  .term2-body .cursor{
+    display:inline-block;
+    width:8px; height:15px;
+    background:#5fd97a;
+    margin-left:3px; vertical-align:-2px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* ---- touch / mobile niceties ---- */
+  button, a, input, .otp-cell{ -webkit-tap-highlight-color:transparent; }
+  button{ touch-action:manipulation; }
+
+  /* ---- phones: fill the device edge-to-edge (iOS + Android) ---- */
+  @media (max-width: 520px){
+    body{ padding:0; background:var(--bg-screen); align-items:stretch; }
+    .screen{
+      width:100%; max-width:100%;
+      min-height:100vh; min-height:100dvh;
+      border-radius:0; box-shadow:none;
+    }
+    .scroll{
+      padding-top: max(20px, env(safe-area-inset-top));
+      padding-right: max(20px, env(safe-area-inset-right));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: max(20px, env(safe-area-inset-left));
+    }
+    .modal-overlay{ border-radius:0; }
+    .modal{ border-radius:18px 18px 0 0; padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+  }
+
+  /* ---- small phones (e.g. 360px Android, older 320px) ---- */
+  @media (max-width: 360px){
+    .title{ font-size:31px; }
+    .logo{ width:64px; height:64px; }
+    .heart-grid{ --px:3.1px; }
+    .tc-body{ font-size:9.5px; }
+    .term2-body{ font-size:12px; }
+    .headline{ font-size:19px; }
+    .otp-cell{ font-size:17px; }
+  }
+
+  /* ---- Screen 3: data ingest cards ---- */
+  #below2 .headline{ margin-bottom:6px; }
+  .step-note{ font-size:11px; line-height:1.6; color:#555; margin:0 0 18px; letter-spacing:0.3px; }
+
+  .ingest-card{
+    border:1px solid var(--hair);
+    border-radius:13px;
+    margin-bottom:13px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .ingest-card.optional{ border-style:dashed; }
+  .ingest-head{
+    width:100%; display:flex; align-items:center; gap:13px;
+    background:none; border:none; cursor:pointer;
+    padding:15px; text-align:left;
+  }
+  .ingest-icon{
+    flex:none; width:40px; height:40px; border-radius:10px;
+    background:#000; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ingest-icon svg{ width:19px; height:19px; }
+  .ingest-titles{ flex:1; min-width:0; }
+  .ingest-title{ font-size:12px; font-weight:700; letter-spacing:1px; color:#000; line-height:1.3; }
+  .ingest-sub{ font-size:9.5px; letter-spacing:0.5px; color:#7a7a7a; margin-top:3px; }
+  .ingest-badge{ font-size:8px; letter-spacing:1px; color:var(--teal); border:1px solid var(--teal); border-radius:5px; padding:2px 6px; margin-top:6px; display:inline-block; }
+  .ingest-chev{ flex:none; font-size:22px; color:#000; line-height:1; transition:transform .25s ease; }
+  .ingest-card.open .ingest-chev{ transform:rotate(45deg); }
+
+  .ingest-body{ padding:0 15px 16px; }
+  .ingest-body[hidden]{ display:none; }
+  .ingest-note{ font-size:10.5px; line-height:1.65; color:#444; margin-bottom:13px; }
+
+  .source-chips{ display:flex; flex-wrap:wrap; gap:7px; margin-bottom:13px; }
+  .chip{
+    font-size:9.5px; letter-spacing:0.8px; color:#000;
+    border:1px solid var(--hair); border-radius:20px;
+    padding:6px 12px; background:#fff; cursor:pointer;
+    font-family:"JetBrains Mono", monospace;
+  }
+  .chip.active{ background:#000; color:#fff; border-color:#000; }
+
+  .dropzone{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    border:1.5px dashed var(--hair); border-radius:11px;
+    padding:22px 14px; cursor:pointer; text-align:center;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{ border-color:#000; background:#fafafa; }
+  .dropzone svg{ width:22px; height:22px; color:#000; }
+  .dropzone .dz-main{ font-size:11px; font-weight:700; letter-spacing:1px; color:#000; }
+  .dropzone .dz-sub{ font-size:8.5px; letter-spacing:0.5px; color:#9a9a9a; }
+
+  .thumbs{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:13px; }
+  .thumbs:empty{ display:none; }
+  .thumb{ position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; border:1px solid var(--hair); background:#f2f2f2; }
+  .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .rm{ position:absolute; top:3px; right:3px; width:18px; height:18px; border-radius:50%; background:rgba(0,0,0,0.78); color:#fff; border:none; cursor:pointer; font-size:11px; line-height:1; display:flex; align-items:center; justify-content:center; }
+
+  .ingest-analyze{ margin-top:14px; }
+  .ingest-analyze[hidden]{ display:none; }
+
+  /* extraction terminal output */
+  .extract{ margin-top:14px; }
+  .extract[hidden]{ display:none; }
+  .extract-term{
+    background:#0a0a0a; border-radius:10px; padding:13px 14px;
+    font-size:10px; line-height:1.7; color:#cfcabf;
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .extract-term .g{ color:#5fd97a; }
+  .extract-term .d{ color:#8a857c; }
+  .extract-term .a{ color:#c79466; }
+  .extract-saved{
+    margin-top:10px; font-size:10px; letter-spacing:0.5px; color:#000;
+    display:flex; align-items:center; gap:8px;
+  }
+  .extract-saved .dot{ width:7px; height:7px; border-radius:50%; background:#28a745; flex:none; }
+  .memory-toggle{ color:#000; text-decoration:underline; cursor:pointer; background:none; border:none; font-family:"JetBrains Mono", monospace; font-size:10px; padding:0; }
+  .memory-pre{
+    margin-top:10px; background:#f6f5f2; border:1px solid var(--hair); border-radius:9px;
+    padding:12px; font-size:9.5px; line-height:1.6; color:#222;
+    white-space:pre-wrap; word-break:break-word; max-height:220px; overflow:auto;
+  }
+  .memory-pre[hidden]{ display:none; }
+
+  /* ---- face verification (anti-catfishing) block ---- */
+  .verify-block{
+    margin-top:14px;
+    border:1px solid var(--hair);
+    border-radius:11px;
+    padding:14px;
+    background:#fafafa;
+  }
+  .verify-row{ display:flex; align-items:flex-start; gap:11px; }
+  .verify-icon{
+    flex:none; width:30px; height:30px; border-radius:8px;
+    background:#000; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px;
+  }
+  .verify-icon.ok{ background:#28a745; }
+  .verify-copy{ flex:1; min-width:0; }
+  .verify-title{ font-size:11px; font-weight:700; letter-spacing:1px; color:#000; }
+  .verify-sub{ font-size:10px; line-height:1.6; color:#555; margin-top:4px; }
+  .verify-sub .warn{ color:var(--red); font-weight:700; }
+  .verify-sub b{ color:#000; }
+  .verify-btn{ margin-top:12px; }
+  .verify-btn span{ letter-spacing:1.3px; }
+</style>
+  <script src="mobile-env.js"></script>
+  <script src="flow.js"></script>
+</head>
+<body>
+  <main class="screen" data-screen-label="Agent Config">
+    <div class="scroll">
+      <header class="app-header">
+        <span>AGENT_01 // ACTIVE</span>
+        <span class="right"><span class="dot-red"></span>NYC_HQ</span>
+      </header>
+
+      <!-- terminal card -->
+      <section class="terminal-card">
+        <div class="tc-bar">
+          <div class="lights">
+            <span class="r"></span><span class="y"></span><span class="g"></span>
+          </div>
+          <div class="tag">TERMINAL_INTERFACE_V2.01</div>
+        </div>
+        <div class="tc-inner">
+          <div class="tc-subbar">
+            <div class="lights lights-sm">
+              <span class="r"></span><span class="y"></span><span class="g"></span>
+            </div>
+            <div class="lbl">COMMAND-LINE INTERFACE V2.01</div>
+          </div>
+          <div id="termScreen1" class="term-screen" hidden>
+            <div class="badge">V.0.0.358</div>
+            <div class="hero">
+              <h1 class="title">
+                <span class="line">WELCOME TO</span>
+                <span class="line">DATEIFY</span>
+              </h1>
+              <div class="logo">
+                <div class="heart-grid" id="heart"></div>
+              </div>
+            </div>
+            <p class="tc-body">
+              <span class="dollar">$</span> Tired of those 50/60 red flag talking stages? What if we bring it down to a few of the best <span class="green">"green forests"</span> for you?
+            </p>
+          </div>
+          <div id="termScreen2" class="term-screen">
+            <div class="badge">V.0.0.358 // AGENT_CONFIG</div>
+            <p class="term2-prompt"><span class="green">$</span> ./dateify --configure</p>
+            <p class="term2-body" id="term2Body">Teach your <span class="green">agent</span> who you are. The more it knows, the better it <span class="green">matches</span> — always private, never sold.<span class="cursor"></span></p>
+          </div>
+        </div>
+      </section>
+
+      <div id="below1" class="fade-section" hidden>
+      <!-- intent -->
+      <section class="intent">
+        <div class="kicker" id="kicker">USER_INTENT</div>
+        <h2 class="headline">The AI infrastructure to find you someone while you sleep <em>alone</em> tonight so you don't have to sleep <em>alone</em> later <span class="wink">😉</span></h2>
+
+        <!-- VIEW: credentials -->
+        <div id="credView" class="view">
+          <div class="authtabs">
+            <button class="authtab active" data-mode="login" data-cta="ESTABLISH_CONNECTION">LOG_IN</button>
+            <button class="authtab" data-mode="signup" data-cta="INITIALIZE_PROFILE">SIGN_UP</button>
+          </div>
+
+          <form id="credForm" novalidate>
+            <div class="field" id="credField">
+              <span class="chev">&rsaquo;</span>
+              <input id="identifier" type="tel" inputmode="tel" placeholder="ENTER_PHONE_NUMBER" aria-label="Phone number" autocomplete="tel">
+            </div>
+            <p class="err" id="credErr" hidden></p>
+            <button type="submit" class="btn-primary" id="credSubmit">
+              <span id="credSubmitLabel">ESTABLISH_CONNECTION</span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              <span class="spinner" hidden></span>
+            </button>
+          </form>
+
+          <p class="fineprint">
+            BY PROCEEDING, YOU AGREE TO OUR <a href="#" data-policy="intent">INTENT_PROTOCOLS</a> AND <a href="#" data-policy="data">DATA_SOVEREIGNTY</a> POLICY.
+          </p>
+        </div>
+
+        <!-- VIEW: otp verification -->
+        <div id="otpView" class="view" hidden>
+          <button class="backlink" id="otpBack" type="button">&lsaquo; CHANGE_DESTINATION</button>
+          <p class="otp-sent">VERIFICATION CODE SENT TO <span id="otpTarget"></span></p>
+          <form id="otpForm" novalidate>
+            <div class="otp-inputs" id="otpInputs">
+              <input class="otp-cell" maxlength="1" inputmode="numeric" aria-label="digit 1">
+              <input class="otp-cell" maxlength="1" inputmode="numeric" aria-label="digit 2">
+              <input class="otp-cell" maxlength="1" inputmode="numeric" aria-label="digit 3">
+              <input class="otp-cell" maxlength="1" inputmode="numeric" aria-label="digit 4">
+              <input class="otp-cell" maxlength="1" inputmode="numeric" aria-label="digit 5">
+              <input class="otp-cell" maxlength="1" inputmode="numeric" aria-label="digit 6">
+            </div>
+            <p class="err" id="otpErr" hidden></p>
+            <button type="submit" class="btn-primary" id="otpSubmit">
+              <span id="otpSubmitLabel">VERIFY_IDENTITY</span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              <span class="spinner" hidden></span>
+            </button>
+          </form>
+          <p class="fineprint resend">DIDN'T RECEIVE IT? <a href="#" id="resend">RESEND_CODE</a><span id="resendTimer"></span></p>
+          <p class="devhint" id="devhint" hidden></p>
+        </div>
+
+        <!-- VIEW: success -->
+        <div id="successView" class="view" hidden>
+          <div class="success-box">
+            <div class="success-ping">●</div>
+            <p class="success-title" id="successTitle">CONNECTION_ESTABLISHED</p>
+            <p class="success-sub">Authenticated as <span id="successUser"></span></p>
+          </div>
+          <button class="btn-primary" id="continueBtn" type="button">
+            <span>CONTINUE &rarr; AGENT_SETUP</span>
+            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </button>
+          <p class="fineprint resend"><a href="#" id="logout">LOG_OUT / RESET_SESSION</a></p>
+        </div>
+      </section>
+
+      <div class="divider" id="altDivider"></div>
+
+      <!-- alt methods -->
+      <section id="altSection">
+        <div class="alt-label">ALT_SYNC_METHODS</div>
+        <div class="alt-row">
+          <button class="alt-btn" id="methodToggle" type="button">
+            <svg id="methodIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 5L2 7"></path></svg>
+            <span id="methodLabel">CONTINUE WITH EMAIL</span>
+          </button>
+          <button class="alt-btn" id="googleBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px; height:16px; flex:none;">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+            </svg>
+            <span id="googleLabel">CONTINUE WITH GOOGLE</span>
+          </button>
+        </div>
+      </section>
+      </div><!-- /below1 -->
+
+      <!-- SCREEN 3: agent data ingest -->
+      <div id="below2" class="fade-section">
+        <div class="kicker">AGENT_SETUP // STEP_02</div>
+        <h2 class="headline">Feed your agent your <em>data.</em></h2>
+        <p class="step-note">Import what already exists so your agent starts smart, not from zero.</p>
+
+        <!-- Card 1: import profile from dating apps -->
+        <div class="ingest-card" data-kind="profile">
+          <button class="ingest-head" type="button" aria-expanded="false">
+            <span class="ingest-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </span>
+            <span class="ingest-titles">
+              <span class="ingest-title">IMPORT PROFILE DATA</span>
+              <span class="ingest-sub">From Hinge, Bumble, Tinder…</span>
+            </span>
+            <span class="ingest-chev">+</span>
+          </button>
+          <div class="ingest-body" hidden>
+            <p class="ingest-note">Drop screenshots of your existing profile. We'll read your <b>photos</b>, <b>prompts &amp; answers</b>, and <b>physical features</b> to bootstrap your agent's memory. Use photos that <b>clearly show your face</b> — after this you'll do a quick <b>video-selfie check</b> to prove it's really you (that's how we keep catfishers out).</p>
+            <div class="source-chips" data-role="chips">
+              <button class="chip active" type="button">HINGE</button>
+              <button class="chip" type="button">BUMBLE</button>
+              <button class="chip" type="button">TINDER</button>
+              <button class="chip" type="button">OTHER</button>
+            </div>
+            <label class="dropzone" data-role="dropzone">
+              <input type="file" accept="image/*" multiple hidden data-role="file">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L7 19"></path></svg>
+              <span class="dz-main">ADD SCREENSHOTS</span>
+              <span class="dz-sub">tap to browse · or drop images here</span>
+            </label>
+            <div class="thumbs" data-role="thumbs"></div>
+            <button class="btn-primary ingest-analyze" type="button" data-role="analyze" hidden>
+              <span>ANALYZE &amp; SAVE</span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              <span class="spinner" hidden></span>
+            </button>
+            <div class="extract" data-role="extract" hidden></div>
+          </div>
+        </div>
+
+        <!-- Card 2: physical type (optional) -->
+        <div class="ingest-card optional" data-kind="type">
+          <button class="ingest-head" type="button" aria-expanded="false">
+            <span class="ingest-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"></path></svg>
+            </span>
+            <span class="ingest-titles">
+              <span class="ingest-title">ADD YOUR PHYSICAL TYPE</span>
+              <span class="ingest-sub">Who you're drawn to</span>
+              <span class="ingest-badge">OPTIONAL</span>
+            </span>
+            <span class="ingest-chev">+</span>
+          </button>
+          <div class="ingest-body" hidden>
+            <p class="ingest-note">Got a physical type you always swipe right on? Add a few photos of people you've matched with. Your agent learns <b>what you're drawn to</b> — stored privately, only to sharpen its picks.</p>
+            <div class="source-chips" data-role="chips">
+              <button class="chip active" type="button">PAST_MATCHES</button>
+              <button class="chip" type="button">SAVED</button>
+              <button class="chip" type="button">OTHER</button>
+            </div>
+            <label class="dropzone" data-role="dropzone">
+              <input type="file" accept="image/*" multiple hidden data-role="file">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.5-3.5a2 2 0 0 0-2.8 0L7 19"></path></svg>
+              <span class="dz-main">ADD PHOTOS</span>
+              <span class="dz-sub">tap to browse · or drop images here</span>
+            </label>
+            <div class="thumbs" data-role="thumbs"></div>
+            <button class="btn-primary ingest-analyze" type="button" data-role="analyze" hidden>
+              <span>LEARN MY TYPE</span>
+              <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              <span class="spinner" hidden></span>
+            </button>
+            <div class="extract" data-role="extract" hidden></div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="finishBtn" type="button">
+          <span>CONTINUE</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+        <p class="fineprint resend"><a href="#" id="skipStep">SKIP FOR NOW</a></p>
+      </div>
+    </div>
+
+    <!-- policy modal -->
+    <div class="modal-overlay" id="policyModal">
+      <div class="modal">
+        <h3 id="policyTitle">INTENT_PROTOCOLS</h3>
+        <p id="policyBody"></p>
+        <button class="modal-close" id="policyClose">ACKNOWLEDGE</button>
+      </div>
+    </div>
+
+    <!-- toast -->
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script>
+    const HEART = [
+      "..###...###..",
+      ".#...#.#...#.",
+      "#.....#.....#",
+      "#...........#",
+      "#..#.....#..#",
+      "#...........#",
+      "#...#...#...#",
+      ".#...###...#.",
+      "..#.......#..",
+      "...#.....#...",
+      "....#...#....",
+      ".....#.#.....",
+      "......#......"
+    ];
+    const grid = document.getElementById('heart');    HEART.forEach(row => {
+      for (const ch of row) {
+        const cell = document.createElement('i');
+        if (ch === '#') cell.className = 'on';
+        grid.appendChild(cell);
+      }
+    });
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="auth.js"></script>
+  <script src="face-verify.js"></script>
+  <script src="screen3.js"></script>
+</body>
+</html>

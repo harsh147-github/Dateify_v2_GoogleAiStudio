@@ -1,0 +1,48 @@
+name: Deploy marketing website (GitHub Pages)
+
+# Publishes the static marketing site + forum (website/) to GitHub Pages —
+# free, professional hosting on your own repo, no extra account. After the
+# first successful run the site is live at:
+#   https://<your-username>.github.io/<repo>/
+#
+# The landing page works immediately. For the FORUM to reach the backend,
+# set window.DATEIFY_API_BASE in website/config.js to your deployed backend
+# URL (and add the Pages origin to DATEIFY_CORS_ORIGINS on the backend).
+#
+# If the first run fails to enable Pages automatically, enable it once:
+# repo Settings → Pages → Source = "GitHub Actions", then re-run this workflow.
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ "website/**", ".github/workflows/pages.yml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload website/ as the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

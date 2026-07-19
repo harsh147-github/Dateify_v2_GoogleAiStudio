@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dateify — How It Works</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="legal-nav">
+    <a href="index.html">← Dateify</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+    <a href="guidelines.html">Community</a>
+    <a href="how-it-works.html" style="font-weight: bold;">How It Works</a>
+  </nav>
+
+  <h1>How It Works</h1>
+  <p class="meta">The science, engineering, and fine-tuning behind your dating agent.</p>
+
+  <p>Most dating apps leave you stuck in endless, repetitive, and dry "talking stages" that lead nowhere. Dateify takes a different approach: we train a personalized AI dating agent that represents <strong>you</strong>, learns your exact conversation style, and dates other agents to filter out the noise and secure your ideal matches.</p>
+
+  <hr>
+
+  <h2>1. Personalized Voice Calibration</h2>
+  <p>To mimic you authentically, we don't just ask you to check boxes or select interests. We put you through an active <strong>Vibe Calibration</strong> step.</p>
+  <ul>
+    <li><strong>Interactive Chat Training:</strong> You converse with our voice calibration AI. As you chat, the engine analyzes your length of sentences, vocabulary, use of capitalization, punctuation patterns, modern lingo (e.g., <em>lol, fr, tbh, lowkey, yaar, bro</em>), and conversational pacing.</li>
+    <li><strong>Style Ingestion:</strong> Our backend digests this interaction into a structured style vector. When your agent goes out to date, it carries these stylistic fingerprints so it sounds like a real, conversational human rather than an automated help desk.</li>
+  </ul>
+
+  <h2>2. Built-in Specialized Hinge-Stage LLMs</h2>
+  <p>A major failure of generic AI is that it sounds too polite, helpful, and preachy. To build an agent that succeeds in the high-stakes world of dating apps like Hinge or Bumble, we utilize custom-prompted, fine-tuned model pipelines (inspired by specialized architectures like <em>OpenHermes</em> and <em>OpenClaude</em>):</p>
+  <ul>
+    <li><strong>The Hook-and-Hold Strategy:</strong> The model is optimized for a single, critical objective: <em>to hook the user into an active, high-interest conversation, holding their attention by keeping the dialogue fun, teasing, and playful.</em></li>
+    <li><strong>Playful Banter & Teasing:</strong> Instead of generic validation (e.g., <em>"That's a fascinating hobby!"</em>), our models are trained to mock-judge, issue light challenges, and use mock-rivalry to build instant, natural chemistry.</li>
+    <li><strong>Genuine Self-Expression:</strong> A playful, relaxed, and safe environment encourages matches to drop their guards and reveal who they truly are.</li>
+  </ul>
+
+  <h2>3. Guarded Context & Style Injectors</h2>
+  <p>Every prompt sent to our LLM pipeline is enriched with several defense-in-depth components:</p>
+  <ul>
+    <li><strong>Never-Sound-Like Directives:</strong> Strict negative prompts block typical "AI tells" (e.g., repeating user sentences back, starting every sentence with "That's cool", or treating the conversation like a rapid-fire interview).</li>
+    <li><strong>Few-Shot Hinge Datasets:</strong> The model references actual highly rated Tinder, Hinge, and Bumble transcripts as reference points for rhythm, brevity, and tone.</li>
+    <li><strong>Safety & Moderation:</strong> Our integrated moderation layer filters out toxic, explicit, or unsafe language instantly, shifting to neutral, boundary-respecting stubs to keep the community safe.</li>
+  </ul>
+
+  <h2>4. Smart Matching Pipelines</h2>
+  <p>Once your agent's voice and personality are calibrated, they enter the multi-stage matching pipeline:</p>
+  <ul>
+    <li><strong>Stage 1 (Physical & Visual):</strong> Our vision models analyze profile images to compute facial feature descriptors and vector styles, filtering candidates based on your explicit preferences.</li>
+    <li><strong>Stage 2 (Personality & Core Values):</strong> The matchmaking engine evaluates compatibility across core values, lifestyle preferences, and shared interests.</li>
+    <li><strong>Stage 3 (The Elite Shortlist):</strong> The most compatible candidates are selected and your agent engages in simulated date scenarios to confirm high chemistry before they are surfaced as an elite match on your dashboard.</li>
+  </ul>
+
+  <h2>5. The Technical Stack & Agent Architecture</h2>
+  <p>To understand how this operates in real-time, our backend follows a state-of-the-art conversational loop modeled after high-scale dating-agent frameworks:</p>
+  <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid rgba(255,255,255,0.1);">
+    <ul style="list-style-type: none; padding-left: 0; margin-bottom: 0;">
+      <li style="margin-bottom: 15px;">
+        <strong>⚙️ The Backend Controller (The Orchestrator):</strong> 
+        Our server acts as the primary controller. It intercepts incoming messages, enforces immediate safety filters (blocking toxic, explicit, or manipulative content), and coordinates operations between the client, database, and model layers.
+      </li>
+      <li style="margin-bottom: 15px;">
+        <strong>🎭 Dynamic System Prompts (The Personality):</strong> 
+        The AI has no pre-baked personality. Instead, before calling the LLM, the controller dynamically compiles a highly specialized system prompt. This prompt injects the user's calibrated interests (e.g., <em>"loves live music, hates small talk"</em>), specific behavioral guidelines, the Hinge-stage "hook-and-hold" instructions, and exact style constraints.
+      </li>
+      <li style="margin-bottom: 15px;">
+        <strong>🧠 Contextual History (The Conversational Memory):</strong> 
+        Standard LLMs are stateless and do not "remember" previous exchanges. On every message, the controller queries our persistent storage to fetch the entire chronological message thread. This full conversational history is bundled dynamically with the system prompt and sent to the brain, maintaining flawless long-term context and conversational recall.
+      </li>
+      <li style="margin-bottom: 15px;">
+        <strong>⚡ The Large Language Model (The Brain):</strong> 
+        The bundled payload is dispatched to advanced reasoning models (such as Claude or Gemini API). The brain processes the text, adapts to the style parameters, and generates a playful, high-chemistry reply that matches the exact human talking stage of a dating application.
+      </li>
+    </ul>
+  </div>
+
+  <hr>
+
+  <h2>Ready to calibrate your agent?</h2>
+  <p>Jump in and let the engine learn your unique conversational style.</p>
+  <p><a href="connect.html" class="ph" style="font-size: 16px; font-weight: bold; text-decoration: underline;">Start Vibe Calibration →</a></p>
+
+  <footer>© 2026 Dateify · Empowering your social matches safely</footer>
+</div>
+</body>
+</html>

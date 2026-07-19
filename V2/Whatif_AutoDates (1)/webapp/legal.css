@@ -1,0 +1,19 @@
+/* Shared styling for Dateify legal pages (privacy / terms / guidelines). */
+:root{ --bg:#121212; --card:#0b0b0b; --ink:#f4f1ea; --dim:#9a9a96; --accent:#ff6a3d; --line:#262626; }
+*{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink);
+  font-family:"JetBrains Mono",ui-monospace,monospace; line-height:1.7; }
+.wrap{ max-width:760px; margin:0 auto; padding:40px 22px 80px; }
+.banner{ background:#241307; border:1px solid #4a2a12; color:#ffb38f; border-radius:10px;
+  padding:12px 14px; font-size:12px; margin-bottom:28px; }
+h1{ font-family:"Pixelify Sans",monospace; font-size:34px; margin:0 0 4px; letter-spacing:.5px; }
+.meta{ color:var(--dim); font-size:12px; margin:0 0 28px; }
+h2{ font-family:"Pixelify Sans",monospace; font-size:20px; margin:30px 0 8px; color:#fff; }
+p,li{ font-size:14px; color:#e7e3da; }
+a{ color:var(--accent); }
+ul{ padding-left:20px; }
+.ph{ color:var(--accent); font-weight:700; } /* placeholder to fill before launch */
+hr{ border:0; border-top:1px solid var(--line); margin:34px 0; }
+nav.legal-nav{ font-size:12px; color:var(--dim); margin-bottom:24px; }
+nav.legal-nav a{ margin-right:14px; }
+footer{ color:var(--dim); font-size:12px; margin-top:40px; border-top:1px solid var(--line); padding-top:16px; }

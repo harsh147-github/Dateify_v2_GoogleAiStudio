@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dateify</string>
+    <string name="title_activity_main">Dateify</string>
+    <string name="package_name">com.dateify.app</string>
+    <string name="custom_url_scheme">com.dateify.app</string>
+</resources>

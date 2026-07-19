@@ -1,0 +1,53 @@
+{
+  "name": "whatif-dates",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node \"V2/Whatif_AutoDates (1)/backend/server.js\"",
+    "build": "echo 'No build step required'",
+    "start": "node \"V2/Whatif_AutoDates (1)/backend/server.js\"",
+    "icons": "node resources/gen-icons.mjs && capacitor-assets generate --android",
+    "hero": "node scripts/gen-hero.mjs",
+    "sync:webapp": "node scripts/sync-webapp.mjs",
+    "android:build": "node scripts/build-android.mjs",
+    "android:apk": "node scripts/build-android.mjs --debug --sideload && node scripts/package-phone-apk.mjs",
+    "android:apk:hosted": "node scripts/build-android.mjs --debug --sideload && node scripts/package-phone-apk.mjs",
+    "android:deploy": "node scripts/deploy-to-phone.mjs",
+    "android:serve": "node scripts/serve-apk.mjs",
+    "android:share": "powershell -ExecutionPolicy Bypass -File scripts/share-apk-nearby.ps1",
+    "android:build:phone": "node scripts/build-android.mjs --debug --phone && node scripts/stage-android-artifacts.mjs",
+    "android:build:release": "node scripts/build-android.mjs",
+    "ios:build": "node scripts/build-ios.mjs",
+    "android:keystore": "node scripts/gen-keystore.mjs",
+    "watchdog": "node scripts/health-watchdog.mjs",
+    "android:stage": "node scripts/stage-android-artifacts.mjs",
+    "android": "node scripts/build-android.mjs --sync-only && cap open android",
+    "android:run": "node scripts/build-android.mjs --sync-only && cap run android"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0",
+    "@capacitor/android": "^8.4.0",
+    "@capacitor/app": "^8.1.0",
+    "@capacitor/cli": "^8.4.0",
+    "@capacitor/core": "^8.4.0",
+    "@capacitor/ios": "^8.4.1",
+    "@capacitor/splash-screen": "^8.0.1",
+    "@capacitor/status-bar": "^8.0.2",
+    "@google/genai": "^2.12.0",
+    "express": "^4.19.2",
+    "helmet": "^7.2.0",
+    "multer": "^2.2.0",
+    "pg": "^8.22.0",
+    "razorpay": "^2.9.6",
+    "resend": "^4.0.0",
+    "three": "^0.167.0",
+    "twilio": "^5.3.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@higgsfield/client": "^0.2.1",
+    "esbuild": "^0.23.1",
+    "sharp": "^0.35.1"
+  }
+}

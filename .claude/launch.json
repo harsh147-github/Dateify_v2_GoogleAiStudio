@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dateify",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["V2/Whatif_AutoDates (1)/backend/server.js"],
+      "port": 3000
+    }
+  ]
+}

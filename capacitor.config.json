@@ -1,0 +1,24 @@
+{
+  "appId": "com.dateify.app",
+  "appName": "Dateify",
+  "webDir": "www",
+  "backgroundColor": "#0f0f0f",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0f0f0f"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0f0f0f",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0f0f0f"
+    }
+  }
+}

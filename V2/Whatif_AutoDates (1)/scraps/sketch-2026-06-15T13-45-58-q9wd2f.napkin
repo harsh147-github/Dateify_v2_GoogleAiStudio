@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "created": "2026-06-15T13:45:58.660Z",
+  "modified": "2026-06-15T14:00:03.666Z",
+  "objects": [
+    {
+      "id": "le903duap",
+      "type": "rect",
+      "x": 57,
+      "y": 45.36000061035156,
+      "width": 362,
+      "height": 446,
+      "data": {
+        "fill": null,
+        "stroke": "#8B2500",
+        "strokeWidth": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Dateify",
+  "description": "Stop swiping. Your AI agent already went on the date.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

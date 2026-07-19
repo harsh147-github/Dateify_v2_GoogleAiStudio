@@ -1,0 +1,120 @@
+# Render Blueprint — deploys Dateify as ONE always-on web service that serves
+# the API, the app UI, AND the marketing site + forum (at /site), same-origin.
+#
+# Deploy: Render -> New -> Blueprint -> connect this repo. After the first
+# deploy, set the secret env vars (marked `sync: false`) in the dashboard.
+# Only ANTHROPIC_API_KEY is needed to unlock the real AI; everything else is
+# optional and the app boots + serves without it. See BETA.md / GO_LIVE.md.
+#
+# NOTE: we do NOT use `rootDir` because the backend lives under a folder whose
+# name has a space + parentheses ("Whatif_AutoDates (1)"), which Render's
+# rootDir field rejects — the build/start commands cd into that quoted path.
+#
+# `plan: starter` (not free) because Render's free web tier spins down after
+# ~15 min idle (cold starts + lost in-memory login challenges). The `disk`
+# (Starter+ only) persists users/sessions/agent-memory across deploys. On the
+# free tier, remove the `disk:` block — data then resets on each restart.
+services:
+  - type: web
+    name: dateify
+    runtime: node
+    # Deployed in Render's Oregon region. (The July 2026 Frankfurt build/deploy
+    # incident did NOT affect this service — no relocation needed.)
+    region: oregon
+    plan: starter
+    buildCommand: npm install --prefix "V2/Whatif_AutoDates (1)/backend"
+    startCommand: node "V2/Whatif_AutoDates (1)/backend/server.js"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Persistent data (needs the disk below).
+      - key: DATEIFY_DATA_DIR
+        value: /var/data
+      - key: DATEIFY_MEMORY_DIR
+        value: /var/data/agent-memory
+      # --- safety defaults (recommended for any public link) ---
+      # Never return one-time login codes in API responses (REQUIRED publicly —
+      # otherwise anyone could read another user's code). When Twilio/Resend are
+      # unset, codes go to the server log so you can still test.
+      - key: DATEIFY_NEVER_EXPOSE_CODE
+        value: "1"
+      # Claude-vision photo safety screening (needs ANTHROPIC_API_KEY to run;
+      # uploads are held for review when it can't run — never shown unscreened).
+      - key: DATEIFY_MODERATION
+        value: "1"
+      # 18+ facial age assurance. "0" keeps the in-app 18+ gate + moderation.
+      # "1" hard-requires a verifying selfie (needs ANTHROPIC_API_KEY).
+      - key: DATEIFY_AGE_REQUIRED
+        value: "0"
+      # 24/7 autonomous matchmaking — agents run virtual dates + bank matches
+      # while users sleep. Viable now that the server is always-on (paid) + the
+      # Claude key is live. Cost-bounded by the daily LLM budget guard below, so
+      # it self-throttles and can never run away with the bill.
+      - key: DATEIFY_AUTO_MATCH
+        value: "1"
+      # Keep the 24/7 loop's spend sane (raise later as your user base grows).
+      - key: DATEIFY_GLOBAL_DAILY_LLM
+        value: "8000"
+      # --- optional integrations: ALL optional; the server boots + serves the
+      # UI without any of them. Set only the ones you want live. ---
+      # ANTHROPIC_API_KEY unlocks the real AI (vision, calibration chat,
+      # matchmaking). Without it the app runs on deterministic stubs.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # Owner secret to read /api/admin/feedback + /api/admin/events.
+      - key: DATEIFY_ADMIN_TOKEN
+        sync: false
+      # Durable cloud persistence. With the disk below, the file store already
+      # survives restarts for a single instance. Set DATABASE_URL to a managed
+      # Postgres to move ALL data (users, agents, matches, chats, SOUL memory)
+      # into the cloud DB — required if you ever scale past one instance so the
+      # 24/7 match engine sees every user's agent. store.js switches backends
+      # automatically when this is set; no code change.
+      - key: DATABASE_URL
+        sync: false
+      # Lock browser API calls to specific origins (comma-separated). Only needed
+      # if you embed the UI on another domain; same-origin doesn't need it.
+      - key: DATEIFY_CORS_ORIGINS
+        sync: false
+      # Twilio (SMS OTP). Unset => codes go to the server log only.
+      # For India (and reliable international delivery) prefer Twilio VERIFY:
+      # set TWILIO_VERIFY_SERVICE_SID and you do NOT need a from-number or DLT
+      # sender — Twilio owns deliverability and generates/checks the code.
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      # RECOMMENDED for India: a Twilio Verify service SID (VAxxxxx). When set,
+      # OTP is sent + checked via Verify (no from-number/DLT sender required).
+      - key: TWILIO_VERIFY_SERVICE_SID
+        sync: false
+      # Only needed for the raw-Messaging path (when NOT using Verify): either a
+      # from-number or a Messaging Service SID.
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: TWILIO_MESSAGING_SERVICE_SID
+        sync: false
+      # Resend (email OTP). Unset => codes go to the server log only.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        sync: false
+      # Razorpay (subscriptions). Unset => payments dormant, everything else works.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: RAZORPAY_PLAN_ID
+        sync: false
+      # Testing/feedback phase: keep billing fully wired but hide every paywall
+      # CTA from users. Flip to "1" when ready to start charging.
+      - key: DATEIFY_SHOW_PAYWALL
+        value: "0"
+    disk:
+      name: dateify-data
+      mountPath: /var/data
+      sizeGB: 1

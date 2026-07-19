@@ -1,0 +1,49 @@
+node_modules/
+**/node_modules/
+dist/
+.DS_Store
+*.log
+
+# Generated web build output
+www/
+
+# Android build artifacts
+android/app/build/
+android/build/
+android/.gradle/
+android/app/release/
+android/app/debug/
+
+# Capacitor
+.capacitor/
+
+# Local secrets (root + backend + anywhere)
+.env
+.env.local
+**/.env
+**/.env.local
+
+# Personal key/secret scratch files — never commit these
+Env_Keys*.txt
+*keys*.txt
+*secrets*.txt
+
+# Backend runtime data (user db, sessions, generated memory)
+**/.data/
+**/agent-memory/users/
+
+# Generated icon working files (keep resources/icon.svg, regenerate the rest)
+resources/icon.png
+resources/icon-foreground.png
+resources/icon-background.png
+resources/splash.png
+resources/splash-dark.png
+
+# Ephemeral Claude Code agent worktrees (never track)
+.claude/worktrees/
+website/preview-landing.png
+
+# Scratch/backup junk — never commit these
+*.zip
+**/uploads/
+V2/low_poly_isometric_room.glb

@@ -1,0 +1,66 @@
+name: Production health monitor
+
+# "Automated health checkup once in a while" — runs on a schedule (no servers
+# of your own to babysit). If production is unhealthy it opens/updates a GitHub
+# issue so you're told instead of finding out from users. You can also trigger
+# it manually from the Actions tab.
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # every 6 hours, UTC
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Probe production health
+        id: probe
+        env:
+          # Default to the live backend so monitoring is active out of the box;
+          # override with a DATEIFY_HEALTH_URL repo variable if the URL changes.
+          DATEIFY_URL: ${{ vars.DATEIFY_HEALTH_URL || 'https://dateify-jg2h.onrender.com' }}
+        run: |
+          if node scripts/health-watchdog.mjs; then
+            echo "healthy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "healthy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open/update an issue if unhealthy
+        if: steps.probe.outputs.healthy == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITLE="⚠ Production health check failed"
+          BODY="The scheduled health monitor could not confirm production is healthy at $(date -u).
+
+          - Endpoint: ${{ vars.DATEIFY_HEALTH_URL || 'https://dateify-jg2h.onrender.com' }}
+          - Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          Check Render logs and the dashboard. This issue auto-closes on the next healthy run."
+          EXISTING=$(gh issue list --state open --label health --search "$TITLE in:title" --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh label create health --color B60205 --description "Production health alerts" 2>/dev/null || true
+            gh issue create --title "$TITLE" --label health --body "$BODY"
+          fi
+
+      - name: Auto-close health issues when healthy again
+        if: steps.probe.outputs.healthy == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for n in $(gh issue list --state open --label health --json number --jq '.[].number' 2>/dev/null || true); do
+            gh issue comment "$n" --body "✓ Production is healthy again as of $(date -u). Auto-closing." || true
+            gh issue close "$n" || true
+          done
